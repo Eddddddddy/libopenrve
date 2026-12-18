@@ -1,0 +1,10 @@
+prefix=${pcfiledir}/@PC_PREFIX@
+libdir=@PC_LIBDIR@
+includedir=@PC_INCLUDEDIR@
+
+Name: openrve
+Description: C11 userspace library for Rockchip RVE
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lopenrve
+Libs.private: -pthread
+Cflags: -I${includedir}

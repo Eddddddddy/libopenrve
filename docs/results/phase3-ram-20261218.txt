@@ -1,0 +1,40 @@
+# Selected pre-test, driver and restore checks. Boot and host identifiers omitted.
+--- before2 ---
+/dev/loop0 / squashfs ro,relatime 0 0
+tmpfs /data/app tmpfs rw,relatime,size=32768k,mode=755 0 0
+tmpfs /tmp tmpfs rw,relatime,size=49152k 0 0
+dev:    size   erasesize  name
+autostart=off processes=0 default=dev
+empty app and tmp
+--- boot.log ---
+FIT and zero padding verified
+--- ram-proof ---
+/dev/loop0 / squashfs ro,relatime 0 0
+tmpfs /data/app tmpfs rw,relatime,size=32768k,mode=755 0 0
+tmpfs /tmp tmpfs rw,relatime,size=49152k 0 0
+dev:    size   erasesize  name
+autostart=off processes=0 default=dev
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           15084 kB
+[    0.263129] rve: rve_irq, irq = 42, match scheduler
+[    0.263363] rve: Driver loaded successfully rve[2] ver:[2021]58.1a
+[    0.263376] rve: probe successfully
+[    0.263654] rve: Module initialized. v1.0.6
+--- restore.log ---
+FIT and zero padding verified
+--- after ---
+/dev/loop0 / squashfs ro,relatime 0 0
+tmpfs /data/app tmpfs rw,relatime,size=32768k,mode=755 0 0
+tmpfs /tmp tmpfs rw,relatime,size=49152k 0 0
+dev:    size   erasesize  name
+autostart=off processes=0 default=dev
+empty app and tmp
+--- after2 ---
+/dev/loop0 / squashfs ro,relatime 0 0
+tmpfs /data/app tmpfs rw,relatime,size=32768k,mode=755 0 0
+tmpfs /tmp tmpfs rw,relatime,size=49152k 0 0
+dev:    size   erasesize  name
+autostart=off processes=0 default=dev
+empty app and tmp

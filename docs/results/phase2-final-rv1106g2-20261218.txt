@@ -1,0 +1,475 @@
+# RV1106G2 / final Phase 2 run / 2026-12-18
+# board_check, SHA-256 b9d89da75e24e5af5fa48542f8a01bc6e67dd0b20d50fdec0ec91a4722278c4f
+# bad = sync vs C, pair = async vs sync. Sizes and differences in bytes.
+# Logs omit inactive rows, repetitive diagnostics and system metadata.
+
+## CMA pipeline, bins 0 and 255
+driver=1.0.6 hw=88.26 product=8225 suite=cv-pipeline
+pipeline frame=0 async=0 bins=91812,164188 bytes=513024 bad=0
+fence fd=6 type=anon_inode:sync_file
+pipeline frame=1 async=1 bins=95590,160410 bytes=513024 bad=0
+pipeline frame=2 async=0 bins=97670,158330 bytes=513024 bad=0
+pipeline frame=3 async=1 bins=101616,154384 bytes=513024 bad=0
+pipeline frame=4 async=0 bins=105385,150615 bytes=513024 bad=0
+pipeline frame=5 async=1 bins=109013,146987 bytes=513024 bad=0
+pipeline frame=6 async=0 bins=111265,144735 bytes=513024 bad=0
+pipeline frame=7 async=1 bins=115621,140379 bytes=513024 bad=0
+pipeline frame=8 async=0 bins=118651,137349 bytes=513024 bad=0
+pipeline frame=9 async=1 bins=122756,133244 bytes=513024 bad=0
+pipeline frame=10 async=0 bins=125727,130273 bytes=513024 bad=0
+pipeline frame=11 async=1 bins=130103,125897 bytes=513024 bad=0
+pipeline frame=12 async=0 bins=132345,123655 bytes=513024 bad=0
+pipeline frame=13 async=1 bins=136318,119682 bytes=513024 bad=0
+pipeline frame=14 async=0 bins=139828,116172 bytes=513024 bad=0
+pipeline frame=15 async=1 bins=143184,112816 bytes=513024 bad=0
+pipeline frame=16 async=0 bins=147546,108454 bytes=513024 bad=0
+pipeline frame=17 async=1 bins=150170,105830 bytes=513024 bad=0
+pipeline frame=18 async=0 bins=154244,101756 bytes=513024 bad=0
+pipeline frame=19 async=1 bins=157050,98950 bytes=513024 bad=0
+pipeline frame=20 async=0 bins=160637,95363 bytes=513024 bad=0
+pipeline frame=21 async=1 bins=163877,92123 bytes=513024 bad=0
+pipeline frame=22 async=0 bins=167797,88203 bytes=513024 bad=0
+pipeline frame=23 async=1 bins=170757,85243 bytes=513024 bad=0
+done pipeline cases=24 different=0 immediate=0 rewait=36
+
+## 640x400, P50/P95 in ns: scalar C, resident, with transfers
+/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 1200000
+/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor performance
+/sys/class/thermal/thermal_zone0/temp 29158
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           15072 kB
+driver=1.0.6 hw=88.26 product=8225 suite=cv-bench
+bench filter n=31 bad=0 pair=0 40644334/40770625 833583/864208 1652000/1742708
+bench sobel n=31 bad=0 pair=0 109086541/109190083 854000/865958 2881375/2925417
+bench mag n=31 bad=0 pair=0 72196833/72269458 2797083/2844625 4414375/4540958
+bench canny n=31 bad=0 pair=0 107986667/108184708 2606625/2654750 3406083/3484542
+bench erode n=31 bad=0 pair=0 36134292/36224125 835042/864208 1638583/1747375
+bench dilate n=31 bad=0 pair=0 37944666/38071250 833875/844667 1632167/1708875
+bench integ n=31 bad=0 pair=0 3450709/3601500 926333/974459 2909083/3021667
+bench csc n=31 bad=0 pair=0 24448375/24564167 843208/850500 2657083/2736125
+bench rank n=31 bad=0 pair=0 164195792/164277167 830667/845250 1644125/1707416
+done bench cases=9 different=0 immediate=0 rewait=0
+/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 1200000
+/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor performance
+/sys/class/thermal/thermal_zone0/temp 30940
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           14392 kB
+
+## Full run with strict threshold comparisons
+driver=1.0.6 hw=88.26 product=8225 suite=cv-basic
+fence fd=6 type=anon_inode:sync_file
+result filter bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result sobel bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work mag pass=0 n=1022028 lo=0 end=1024000 capacity=1024000
+work mag pass=1 n=1022002 lo=0 end=1024000 capacity=1024000
+result mag bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work canny pass=0 n=64000 lo=0 end=64000 capacity=1280016
+work canny pass=1 n=64000 lo=0 end=64000 capacity=1280016
+result canny bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result erode bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result dilate bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result integ bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result rank bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done basic cases=9 different=0 immediate=0 rewait=9
+driver=1.0.6 hw=88.26 product=8225 suite=cv-signals
+fence fd=6 type=anon_inode:sync_file
+result filter0 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result sobel0 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result filter1 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result sobel1 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result filter2 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result sobel2 bytes=12288 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result filter3 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result sobel3 bytes=12288 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag641 bytes=767277 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny641 bytes=255759 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done signals cases=10 different=0 immediate=8 rewait=2
+driver=1.0.6 hw=88.26 product=8225 suite=cv-fences
+fence fd=7 type=anon_inode:sync_file
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag-list bytes=768000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny-list bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done fences cases=32 different=0 immediate=0 rewait=32
+driver=1.0.6 hw=88.26 product=8225 suite=cv-edges
+fence fd=6 type=anon_inode:sync_file
+result blur5 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result sobel5 bytes=12288 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag3r bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result mag5 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result step3 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result grid3 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result canny5 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done edges cases=7 different=0 immediate=7 rewait=0
+driver=1.0.6 hw=88.26 product=8225 suite=cv-slopes
+slopes 0.414184397163 0.414184755174 vertical 0.414218434627 0.414218566392
+fence fd=7 type=anon_inode:sync_file
+result direction bytes=2073600 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done slopes cases=1 different=0 immediate=0 rewait=1
+driver=1.0.6 hw=88.26 product=8225 suite=cv-sampling
+fence fd=6 type=anon_inode:sync_file
+result bars420 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result bars422 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done sampling cases=2 different=0 immediate=2 rewait=0
+driver=1.0.6 hw=88.26 product=8225 suite=cv-planar
+fence fd=6 type=anon_inode:sync_file
+result poutput bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result pinput bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done planar cases=2 different=0 immediate=2 rewait=0
+driver=1.0.6 hw=88.26 product=8225 suite=cv-colors
+fence fd=6 type=anon_inode:sync_file
+result csc020 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc021 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc022 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc023 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc030 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc031 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc032 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc033 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc040 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc041 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc042 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc043 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc050 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc051 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc052 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc053 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc120 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc121 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc122 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc123 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc130 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc131 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc132 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc133 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc140 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc141 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc142 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc143 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc150 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc151 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc152 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc153 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc200 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc201 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc202 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc203 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc210 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc211 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc212 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc213 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc240 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc241 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc242 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc243 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc250 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc251 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc252 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc253 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc300 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc301 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc302 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc303 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc310 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc311 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc312 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc313 bytes=6144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc340 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc341 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc342 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc343 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc350 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc351 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc352 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result csc353 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done colors cases=64 different=0 immediate=64 rewait=0
+driver=1.0.6 hw=88.26 product=8225 suite=cv-coeff
+fence fd=6 type=anon_inode:sync_file
+result coeff020 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff021 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff022 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff023 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff040 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff041 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff042 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff043 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff200 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff201 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff202 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff203 bytes=4608 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff240 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff241 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff242 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result coeff243 bytes=9216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done coeff cases=16 different=0 immediate=16 rewait=0
+driver=1.0.6 hw=88.26 product=8225 suite=cv-order
+fence fd=6 type=anon_inode:sync_file
+result rank0 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result rank1 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result rank2 bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result dsparse bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result dgrid bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result dbits bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result esparse bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result egrid bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result ebits bytes=3072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done order cases=9 different=0 immediate=9 rewait=0
+driver=1.0.6 hw=88.26 product=8225 suite=cv-pitch
+fence fd=6 type=anon_inode:sync_file
+result int0-pad0 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-pad1 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-pad0 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-pad1 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-pad0 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-pad1 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done pitch cases=6 different=0 immediate=2 rewait=4
+driver=1.0.6 hw=88.26 product=8225 suite=cv-blocks
+fence fd=6 type=anon_inode:sync_file
+result block0-64 bytes=17152 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-64 bytes=34304 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-64 bytes=34304 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-496 bytes=132928 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-496 bytes=265856 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-496 bytes=265856 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block0-512 pass=0 n=0 lo=0 end=0 capacity=416
+work block0-512 pass=1 n=0 lo=0 end=0 capacity=416
+result block0-512 bytes=137216 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block1-512 pass=0 n=0 lo=0 end=0 capacity=416
+work block1-512 pass=1 n=0 lo=0 end=0 capacity=416
+result block1-512 bytes=274432 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block2-512 pass=0 n=0 lo=0 end=0 capacity=416
+work block2-512 pass=1 n=0 lo=0 end=0 capacity=416
+result block2-512 bytes=274432 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block0-513 pass=0 n=200 lo=0 end=201 capacity=416
+work block0-513 pass=1 n=201 lo=0 end=201 capacity=416
+result block0-513 bytes=137484 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block1-513 pass=0 n=264 lo=0 end=268 capacity=416
+work block1-513 pass=1 n=268 lo=0 end=268 capacity=416
+result block1-513 bytes=274968 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block2-513 pass=0 n=401 lo=0 end=402 capacity=416
+work block2-513 pass=1 n=402 lo=0 end=402 capacity=416
+result block2-513 bytes=274968 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-528 bytes=141504 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-528 bytes=283008 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-528 bytes=283008 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-640 bytes=171520 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-640 bytes=343040 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-640 bytes=343040 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-1024 bytes=274432 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-1024 bytes=548864 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-1024 bytes=548864 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-1040 bytes=278720 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-1040 bytes=557440 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-1040 bytes=557440 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-1536 bytes=411648 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-1536 bytes=823296 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-1536 bytes=823296 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block0-1920 bytes=514560 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block1-1920 bytes=1029120 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result block2-1920 bytes=1029120 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block0-2048 pass=0 n=201 lo=0 end=201 capacity=416
+work block0-2048 pass=1 n=200 lo=0 end=201 capacity=416
+result block0-2048 bytes=548864 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block1-2048 pass=0 n=266 lo=0 end=268 capacity=416
+work block1-2048 pass=1 n=265 lo=0 end=268 capacity=416
+result block1-2048 bytes=1097728 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work block2-2048 pass=0 n=402 lo=0 end=402 capacity=416
+work block2-2048 pass=1 n=400 lo=0 end=402 capacity=416
+result block2-2048 bytes=1097728 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done blocks cases=33 different=0 immediate=8 rewait=25
+driver=1.0.6 hw=88.26 product=8225 suite=cv-prefix
+fence fd=6 type=anon_inode:sync_file
+result int0-64 bytes=12288 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-64 bytes=24576 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-64 bytes=24576 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-320 bytes=307200 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-320 bytes=614400 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-320 bytes=614400 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-528 bytes=135168 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-528 bytes=270336 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-528 bytes=270336 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work int0-640 pass=0 n=1198 lo=0 end=1200 capacity=2400
+work int0-640 pass=1 n=1197 lo=0 end=1200 capacity=2400
+result int0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result white0 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work int1-640 pass=0 n=1578 lo=0 end=1600 capacity=2400
+work int1-640 pass=1 n=1598 lo=0 end=1600 capacity=2400
+result int1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result white1 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+work int2-640 pass=0 n=2395 lo=0 end=2400 capacity=2400
+work int2-640 pass=1 n=2395 lo=0 end=2400 capacity=2400
+result int2-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result white2 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-800 bytes=1228800 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-800 bytes=2457600 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-800 bytes=2457600 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-1024 bytes=524288 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-1024 bytes=1048576 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-1024 bytes=1048576 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int0-1280 bytes=655360 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int1-1280 bytes=1310720 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result int2-1280 bytes=1310720 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done prefix cases=27 different=0 immediate=6 rewait=21
+driver=1.0.6 hw=88.26 product=8225 suite=cv-switch
+fence fd=6 type=anon_inode:sync_file
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-512 bytes=131072 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-512 bytes=262144 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before0-640 bytes=1024000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after0-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result before1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result after1-640 bytes=2048000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done switch cases=96 different=0 immediate=13 rewait=83
+
+## Additional Canny low/high: 100/260, 0/0, 260/260, 101/261, 200/600
+driver=1.0.6 hw=88.26 product=8225 suite=cv-cuts
+fence fd=7 type=anon_inode:sync_file
+result cut bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result cut bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result cut bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result cut bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+result cut bytes=256000 bad=0 inner=0 pair=0 pad=0 guards=0 src=0
+done cuts cases=5 different=0 immediate=0 rewait=5
+
+## Before leaving test RAM
+autostart=off processes=0 default=dev
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           12288 kB
+[    0.263109] rve: rve_irq, irq = 42, match scheduler
+[    0.263348] rve: Driver loaded successfully rve[2] ver:[2021]58.1a
+[    0.263362] rve: probe successfully
+[    0.263642] rve: Module initialized. v1.0.6
+
+## Exit verification, original system in volatile RAM
+/dev/loop0 / squashfs ro,relatime 0 0
+tmpfs /data/app tmpfs rw,relatime,size=32768k,mode=755 0 0
+volatile
+autostart=off processes=0 default=dev
+93

@@ -1,0 +1,239 @@
+# RV1106G2 / 2026-12-18 / selected output of independent C tests
+# Before fix: mode 2 U16, saturating Add reference. Diagnostic bad counts use alternate models.
+case mapU16 sync bytes=131072 bad=130271 padding=0 guard=0 pair=0 xy=1,0 ref=30 got=81
+map16 vs U8 bad=0 second_half_changed=0
+case mapU16 async bytes=131072 bad=130271 padding=0 guard=0 pair=0 xy=1,0 ref=30 got=81
+map16 vs U8 bad=0 second_half_changed=0
+case max sync bytes=65536 bad=32385 padding=0 guard=0 pair=0 xy=255,2 ref=ff got=00
+add vs wrap bad=0
+case max async bytes=65536 bad=32385 padding=0 guard=0 pair=0 xy=255,2 ref=ff got=00
+add vs wrap bad=0
+case high sync bytes=65536 bad=17391 padding=0 guard=0 pair=0 xy=255,48 ref=ff got=00
+add vs wrap bad=0
+case high async bytes=65536 bad=17391 padding=0 guard=0 pair=0 xy=255,48 ref=ff got=00
+add vs wrap bad=0
+
+# Final run: mode 1 U16, wrapping Add reference. alternatives = mismatches against other arithmetic rules.
+A7 begin
+1200000
+performance
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           12456 kB
+6c3287c484602fc72d11bfde682585a50213fb2f64da4d7eaf807f26d18e7d7e  openrve-test
+driver=1.0.6 hw=88.26 product=8225 suite=both
+case copy sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+fence fd=8 type=anon_inode:sync_file
+case copy async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case extract2 sync bytes=12288 bad=0 padding=0 guard=0 pair=0
+case extract2 async bytes=12288 bad=0 padding=0 guard=0 pair=0
+case extract3 sync bytes=16384 bad=0 padding=0 guard=0 pair=0
+case extract3 async bytes=16384 bad=0 padding=0 guard=0 pair=0
+case extract4 sync bytes=6144 bad=0 padding=0 guard=0 pair=0
+case extract4 async bytes=6144 bad=0 padding=0 guard=0 pair=0
+case extract8 sync bytes=3072 bad=0 padding=0 guard=0 pair=0
+case extract8 async bytes=3072 bad=0 padding=0 guard=0 pair=0
+case extract16 sync bytes=1536 bad=0 padding=0 guard=0 pair=0
+case extract16 async bytes=1536 bad=0 padding=0 guard=0 pair=0
+case fill3 sync bytes=49152 bad=0 padding=0 guard=0 pair=0
+case fill3 async bytes=49152 bad=0 padding=0 guard=0 pair=0
+case fill8 sync bytes=49152 bad=0 padding=0 guard=0 pair=0
+case fill8 async bytes=49152 bad=0 padding=0 guard=0 pair=0
+case hist sync bytes=1024 bad=0 padding=0 guard=0 pair=0
+case hist async bytes=1024 bad=0 padding=0 guard=0 pair=0
+case map8 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case map8 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case mapS16 sync bytes=131072 bad=0 padding=0 guard=0 pair=0
+case mapS16 async bytes=131072 bad=0 padding=0 guard=0 pair=0
+case mapU16 sync bytes=131072 bad=0 padding=0 guard=0 pair=0
+case mapU16 async bytes=131072 bad=0 padding=0 guard=0 pair=0
+case thresh0 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh0 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh1 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh1 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh2 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh2 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh3 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh3 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh4 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh4 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh5 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh5 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh6 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh6 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh7 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh7 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add0_0 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 0 0 0 0 0
+case add0_0 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add65535_0 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 65280 65280 65280 65280 65280
+case add65535_0 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add0_65535 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 65280 65280 65280 65280 65280
+case add0_65535 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add32768_32768 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 32768 0 0 32768 32768
+case add32768_32768 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add13579_44111 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 32767 32767 114 32878 65535
+case add13579_44111 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add65535_65535 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 32385 65280 65280 65280 65280 65280
+case add65535_65535 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case add1_32768 sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 32768 32640 0 32768 65408
+case add1_32768 async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case abs sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 65280 65195 64940 65025 0 65280
+case abs async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case half sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 0 16384 32768 16384 65280 32640
+case half async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case and sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case and async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case or sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case or async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case xor sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case xor async bytes=65536 bad=0 padding=0 guard=0 pair=0
+complete cases=64 errors=0 immediate=20 poll_then_wait=12
+driver=1.0.6 hw=88.26 product=8225 suite=edge
+case thresh-equal sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+fence fd=8 type=anon_inode:sync_file
+case thresh-equal async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh-extremes sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+case thresh-extremes async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case mapU16-640 sync bytes=512000 bad=0 padding=0 guard=0 pair=0
+case mapU16-640 async bytes=512000 bad=0 padding=0 guard=0 pair=0
+case mapS16-640 sync bytes=512000 bad=0 padding=0 guard=0 pair=0
+case mapS16-640 async bytes=512000 bad=0 padding=0 guard=0 pair=0
+case mapU16 sync bytes=131072 bad=0 padding=0 guard=0 pair=0
+case mapU16 async bytes=131072 bad=0 padding=0 guard=0 pair=0
+case mapS16 sync bytes=131072 bad=0 padding=0 guard=0 pair=0
+case mapS16 async bytes=131072 bad=0 padding=0 guard=0 pair=0
+case max sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 32385 65280 65280 65280 65280 65280
+case max async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case high sync bytes=65536 bad=0 padding=0 guard=0 pair=0
+alternatives 17391 41377 41377 17508 41491 65296
+case high async bytes=65536 bad=0 padding=0 guard=0 pair=0
+case hist-zero sync bytes=1024 bad=0 padding=0 guard=0 pair=0
+case hist-zero async bytes=1024 bad=0 padding=0 guard=0 pair=0
+case hist-white sync bytes=1024 bad=0 padding=0 guard=0 pair=0
+case hist-white async bytes=1024 bad=0 padding=0 guard=0 pair=0
+case fill3-640 sync bytes=40960 bad=0 padding=0 guard=0 pair=0
+case fill3-640 async bytes=40960 bad=0 padding=0 guard=0 pair=0
+case fill8-253 sync bytes=16192 bad=0 padding=0 guard=0 pair=0
+case fill8-253 async bytes=16192 bad=0 padding=0 guard=0 pair=0
+case fill3-253 sync bytes=16192 bad=0 padding=0 guard=0 pair=0
+case fill3-253 async bytes=16192 bad=0 padding=0 guard=0 pair=0
+complete cases=26 errors=0 immediate=6 poll_then_wait=7
+driver=1.0.6 hw=88.26 product=8225 suite=stress
+fence fd=8 type=anon_inode:sync_file
+complete cases=100 errors=0 immediate=0 poll_then_wait=100
+driver=1.0.6 hw=88.26 product=8225 suite=lk-track
+fence fd=6 type=anon_inode:sync_file
+track last=0 init=0 dx=0.5 valid=64 hit=64 p50=0.04207 p95=0.08735 median_us=377.708 async_diff=0
+track last=0 init=1 dx=0.5 valid=64 hit=64 p50=0.04752 p95=0.09407 median_us=386.750 async_diff=0
+track last=0 init=0 dx=3.0 valid=64 hit=50 p50=0.00000 p95=5.64496 median_us=507.500 async_diff=0
+track last=0 init=1 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.01105 median_us=396.375 async_diff=0
+track last=0 init=0 dx=12.0 valid=64 hit=0 p50=12.53201 p95=16.50133 median_us=585.958 async_diff=0
+track last=0 init=1 dx=12.0 valid=64 hit=64 p50=0.00000 p95=0.01105 median_us=428.166 async_diff=0
+track last=0 init=0 dx=48.0 valid=64 hit=0 p50=47.80267 p95=52.46640 median_us=594.417 async_diff=0
+track last=0 init=1 dx=48.0 valid=64 hit=64 p50=0.00000 p95=0.01105 median_us=385.292 async_diff=0
+track last=1 init=0 dx=0.5 valid=64 hit=64 p50=0.04207 p95=0.07412 median_us=672.875 async_diff=0
+track last=1 init=1 dx=0.5 valid=64 hit=64 p50=0.04207 p95=0.07412 median_us=665.292 async_diff=0
+track last=1 init=0 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=709.041 async_diff=0
+track last=1 init=1 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=699.417 async_diff=0
+track last=1 init=0 dx=12.0 valid=64 hit=0 p50=12.66143 p95=18.98722 median_us=961.917 async_diff=0
+track last=1 init=1 dx=12.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=623.875 async_diff=0
+track last=1 init=0 dx=48.0 valid=64 hit=0 p50=48.25788 p95=54.02345 median_us=963.958 async_diff=0
+track last=1 init=1 dx=48.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=633.792 async_diff=0
+track last=2 init=0 dx=0.5 valid=64 hit=64 p50=0.04555 p95=0.07412 median_us=917.000 async_diff=0
+track last=2 init=1 dx=0.5 valid=64 hit=64 p50=0.04555 p95=0.07412 median_us=912.625 async_diff=0
+track last=2 init=0 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=968.917 async_diff=0
+track last=2 init=1 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.01105 median_us=940.625 async_diff=0
+track last=2 init=0 dx=12.0 valid=64 hit=9 p50=13.90458 p95=25.09489 median_us=1320.666 async_diff=0
+track last=2 init=1 dx=12.0 valid=64 hit=64 p50=0.00000 p95=0.00000 median_us=838.250 async_diff=0
+track last=2 init=0 dx=48.0 valid=64 hit=0 p50=47.89092 p95=59.01716 median_us=1372.875 async_diff=0
+track last=2 init=1 dx=48.0 valid=64 hit=64 p50=0.00000 p95=0.00000 median_us=845.542 async_diff=0
+track last=3 init=0 dx=0.5 valid=64 hit=64 p50=0.04555 p95=0.07412 median_us=1148.292 async_diff=0
+track last=3 init=1 dx=0.5 valid=64 hit=64 p50=0.04555 p95=0.07412 median_us=1217.125 async_diff=0
+track last=3 init=0 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=1232.292 async_diff=0
+track last=3 init=1 dx=3.0 valid=64 hit=64 p50=0.00000 p95=0.00781 median_us=1224.125 async_diff=0
+track last=3 init=0 dx=12.0 valid=64 hit=63 p50=0.00000 p95=0.00000 median_us=1185.041 async_diff=0
+track last=3 init=1 dx=12.0 valid=64 hit=64 p50=0.00000 p95=0.00000 median_us=1112.708 async_diff=0
+track last=3 init=0 dx=48.0 valid=64 hit=0 p50=48.40379 p95=64.49687 median_us=1811.833 async_diff=0
+miss point=9 src_q7=19456,13824 end_q7=25107,16841 valid=1 raw=3125 distance=23.88293
+track last=3 init=1 dx=48.0 valid=64 hit=63 p50=0.00000 p95=0.00000 median_us=1150.042 async_diff=0
+driver=1.0.6 hw=88.26 product=8225 suite=lk-phase
+phase last=1 it=1 half=0 valid=64 exact=64 max=0.00000
+phase last=1 it=1 half=1 valid=64 exact=0 max=1.16228
+phase last=1 it=10 half=0 valid=64 exact=64 max=0.00000
+phase last=1 it=10 half=1 valid=64 exact=26 max=0.01747
+phase last=2 it=1 half=0 valid=64 exact=64 max=0.00000
+phase last=2 it=1 half=1 valid=64 exact=3 max=0.14363
+phase last=2 it=10 half=0 valid=64 exact=64 max=0.00000
+phase last=2 it=10 half=1 valid=64 exact=31 max=0.01105
+phase last=3 it=1 half=0 valid=64 exact=64 max=0.00000
+phase last=3 it=1 half=1 valid=64 exact=0 max=1.70228
+phase last=3 it=10 half=0 valid=64 exact=64 max=0.00000
+phase last=3 it=10 half=1 valid=64 exact=35 max=0.01105
+driver=1.0.6 hw=88.26 product=8225 suite=lk-window
+ring radius=10 raw=0 changed=0 invalid=0 errors=0
+ring radius=9 raw=0 changed=0 invalid=0 errors=0
+ring radius=8 raw=0 changed=0 invalid=0 errors=0
+ring radius=7 raw=0 changed=0 invalid=0 errors=0
+ring radius=6 raw=0 changed=0 invalid=0 errors=0
+ring radius=5 raw=0 changed=0 invalid=0 errors=0
+ring radius=4 raw=0 changed=0 invalid=0 errors=0
+ring radius=3 raw=4012 changed=0 invalid=0 errors=0
+ring radius=2 raw=2674 changed=0 invalid=0 errors=0
+ring radius=1 raw=1337 changed=0 invalid=0 errors=0
+ring radius=0 raw=167 changed=0 invalid=0 errors=0
+sad=1960 raw=5119 predicted=5119
+sad=1961 raw=5122 predicted=5122
+sad=9983 raw=26078 predicted=26078
+integer n=9984 moved=0 invalid=0 errors=0
+driver=1.0.6 hw=88.26 product=8225 suite=lk-frac
+fraction n=512 mae7=0.003827,0.007337,0.008519 mae11=0.091737,0.618984,1.130240 endpoint=0.032212,0.072028,0.128135
+driver=1.0.6 hw=88.26 product=8225 suite=lk-cap
+fence fd=6 type=anon_inode:sync_file
+capacity n=1 wrong=0
+capacity n=2 wrong=0
+capacity n=63 wrong=0
+capacity n=64 wrong=0
+capacity n=80 wrong=0
+capacity n=127 wrong=0
+capacity n=128 wrong=0
+capacity n=255 wrong=0
+capacity n=256 wrong=0
+capacity n=499 wrong=0
+capacity n=500 wrong=0
+driver=1.0.6 hw=88.26 product=8225 suite=bench
+bench copy n=101 cpu_ns=270084,347958 rve_ns=337458,354958 bad=0
+staged copy n=101 ns=1098708,1202250 bad=0
+bench hist n=101 cpu_ns=2463416,2534000 rve_ns=2258666,2268875 bad=0
+staged hist n=101 ns=2648625,2728834 bad=0
+bench map8 n=101 cpu_ns=1573833,1668625 rve_ns=1530666,1545542 bad=0
+staged map8 n=101 ns=2286959,2386709 bad=0
+bench thresh n=101 cpu_ns=4295375,4359542 rve_ns=812000,821917 bad=0
+staged thresh n=101 ns=1557500,1658125 bad=0
+bench add n=101 cpu_ns=2364250,2394292 rve_ns=444500,456166 bad=0
+staged add n=101 ns=1571791,1671834 bad=0
+bench abs n=101 cpu_ns=1736875,1826417 rve_ns=443917,499917 bad=0
+staged abs n=101 ns=1572667,1674166 bad=0
+bench and n=101 cpu_ns=1436167,1523667 rve_ns=443625,457333 bad=0
+staged and n=101 ns=1572083,1672417 bad=0
+bench or n=101 cpu_ns=1440541,1530083 rve_ns=445083,458791 bad=0
+staged or n=101 ns=1569459,1669208 bad=0
+bench xor n=101 cpu_ns=1351583,1445500 rve_ns=436625,456750 bad=0
+staged xor n=101 ns=1568583,1669209 bad=0
+complete cases=0 errors=0 immediate=0 poll_then_wait=0
+A7 end
+1200000
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           12244 kB

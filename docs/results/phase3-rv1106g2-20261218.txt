@@ -1,0 +1,261 @@
+# RV1106G2 / Phase 3 / Linux 5.10.160 armv7l / selected test output
+/dev/loop0 / squashfs ro,relatime 0 0
+tmpfs /data/app tmpfs rw,relatime,size=32768k,mode=755 0 0
+tmpfs /tmp tmpfs rw,relatime,size=49152k 0 0
+dev:    size   erasesize  name
+208bc90e95af281962ecb8e5096254e5f82de2404388338d8d3b493e9e734070  ./openrve-test
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           13392 kB
+1200000
+performance
+driver=1.0.6 hw=88.26 product=8225 suite=ft-local
+ op=0 640x400 pattern=0 async=0 abs=0 th=-128 bytes=256000 bad=0
+fence fd=6 type=anon_inode:sync_file
+ op=0 65x49 pattern=0 async=0 abs=0 th=-128 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=0 th=-23 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=0 th=-23 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=0 th=-1 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=0 th=-1 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=0 th=0 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=0 th=0 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=0 th=1 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=0 th=1 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=0 th=7 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=0 th=7 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=0 th=127 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=0 th=127 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=1 th=0 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=1 th=0 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=1 th=1 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=1 th=1 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=1 th=7 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=1 th=7 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=1 th=128 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=1 th=128 bytes=5488 bad=0
+ op=0 640x400 pattern=0 async=0 abs=1 th=255 bytes=256000 bad=0
+ op=0 65x49 pattern=0 async=0 abs=1 th=255 bytes=5488 bad=0
+ op=1 640x400 pattern=0 async=0 b=4 mode=0 depth=0 th=5 bytes=16000 bad=0
+ op=1 64x64 pattern=1 async=0 b=4 mode=0 depth=0 th=5 bytes=1024 bad=0
+ op=1 64x64 pattern=3 async=0 b=4 mode=0 depth=0 th=1 bytes=1024 bad=0
+ op=1 640x400 pattern=0 async=0 b=4 mode=0 depth=2 th=1360 bytes=32000 bad=0
+ op=1 64x64 pattern=1 async=0 b=4 mode=0 depth=2 th=1360 bytes=1024 bad=0
+ op=1 64x64 pattern=3 async=0 b=4 mode=0 depth=2 th=256 bytes=1024 bad=0
+ op=1 640x400 pattern=0 async=0 b=4 mode=1 depth=0 th=5 bytes=32000 bad=0
+ op=1 64x64 pattern=1 async=0 b=4 mode=1 depth=0 th=5 bytes=1792 bad=0
+ op=1 64x64 pattern=3 async=0 b=4 mode=1 depth=0 th=1 bytes=1792 bad=0
+ op=1 640x400 pattern=0 async=0 b=4 mode=1 depth=2 th=1360 bytes=48000 bad=0
+ op=1 64x64 pattern=1 async=0 b=4 mode=1 depth=2 th=1360 bytes=1792 bad=0
+ op=1 64x64 pattern=3 async=0 b=4 mode=1 depth=2 th=256 bytes=1792 bad=0
+ op=1 640x400 pattern=0 async=0 b=4 mode=2 depth=0 th=5 bytes=16000 bad=0
+ op=1 64x64 pattern=1 async=0 b=4 mode=2 depth=0 th=5 bytes=768 bad=0
+ op=1 64x64 pattern=3 async=0 b=4 mode=2 depth=0 th=1 bytes=768 bad=0
+ op=1 640x400 pattern=0 async=0 b=8 mode=0 depth=0 th=21 bytes=4000 bad=0
+ op=1 64x64 pattern=1 async=0 b=8 mode=0 depth=0 th=21 bytes=512 bad=0
+ op=1 640x400 pattern=0 async=0 b=8 mode=0 depth=2 th=5440 bytes=8000 bad=0
+ op=1 64x64 pattern=1 async=0 b=8 mode=0 depth=2 th=5440 bytes=512 bad=0
+ op=1 640x400 pattern=0 async=0 b=8 mode=1 depth=0 th=21 bytes=8000 bad=0
+ op=1 64x64 pattern=1 async=0 b=8 mode=1 depth=0 th=21 bytes=896 bad=0
+ op=1 640x400 pattern=0 async=0 b=8 mode=1 depth=2 th=5440 bytes=12000 bad=0
+ op=1 64x64 pattern=1 async=0 b=8 mode=1 depth=2 th=5440 bytes=896 bad=0
+ op=1 640x400 pattern=0 async=0 b=8 mode=2 depth=0 th=21 bytes=4000 bad=0
+ op=1 64x64 pattern=1 async=0 b=8 mode=2 depth=0 th=21 bytes=384 bad=0
+ op=1 640x400 pattern=0 async=0 b=16 mode=0 depth=0 th=85 bytes=1200 bad=0
+ op=1 64x64 pattern=1 async=0 b=16 mode=0 depth=0 th=85 bytes=256 bad=0
+ op=1 640x400 pattern=0 async=0 b=16 mode=0 depth=2 th=21760 bytes=2000 bad=0
+ op=1 64x64 pattern=1 async=0 b=16 mode=0 depth=2 th=21760 bytes=256 bad=0
+ op=1 640x400 pattern=0 async=0 b=16 mode=1 depth=0 th=85 bytes=2400 bad=0
+ op=1 64x64 pattern=1 async=0 b=16 mode=1 depth=0 th=85 bytes=448 bad=0
+ op=1 640x400 pattern=0 async=0 b=16 mode=1 depth=2 th=21760 bytes=3200 bad=0
+ op=1 64x64 pattern=1 async=0 b=16 mode=1 depth=2 th=21760 bytes=448 bad=0
+ op=1 640x400 pattern=0 async=0 b=16 mode=2 depth=0 th=85 bytes=1200 bad=0
+ op=1 64x64 pattern=1 async=0 b=16 mode=2 depth=0 th=85 bytes=192 bad=0
+ op=2 640x400 pattern=0 async=0 dot=4165954648 aa=5580131113 bb=5548428779 bytes=32 bad=0
+ op=2 640x400 pattern=1 async=0 dot=16646400000 aa=16646400000 bb=16646400000 bytes=32 bad=0
+ op=2 640x400 pattern=2 async=0 dot=0 aa=0 bb=0 bytes=32 bad=0
+ op=2 641x399 pattern=0 async=0 dot=4159356702 aa=5548451539 bb=5555206857 bytes=32 bad=0
+summary local jobs=122 sync_file=59 immediate=32 retry=27 bytes=6691040 differences=0 checks_failed=0
+driver=1.0.6 hw=88.26 product=8225 suite=ft-ccl
+ CCL 64x48 conn=4 min=1 async=0 table=0 count=2/2 thr=1 bad=0 map=0
+fence fd=6 type=anon_inode:sync_file
+ CCL 64x48 conn=4 min=1 async=1 table=0 count=2/2 thr=1 bad=0 map=0
+ CCL 65x49 conn=4 min=1 async=0 table=0 count=2/2 thr=1 bad=0 map=0
+ CCL 65x49 conn=4 min=1 async=1 table=0 count=2/2 thr=1 bad=0 map=0
+ CCL 64x48 conn=4 min=64 async=0 table=0 count=0/0 thr=64 bad=0 map=0
+ CCL 64x48 conn=4 min=64 async=1 table=0 count=0/0 thr=64 bad=0 map=0
+ CCL 640x400 conn=4 min=1 async=0 table=0 count=160/160 thr=1 bad=0 map=0
+ CCL 640x400 conn=4 min=1 async=1 table=0 count=160/160 thr=1 bad=0 map=0
+ CCL 64x48 conn=8 min=1 async=0 table=0 count=1/1 thr=1 bad=0 map=0
+ CCL 64x48 conn=8 min=1 async=1 table=0 count=1/1 thr=1 bad=0 map=0
+ CCL 65x49 conn=8 min=1 async=0 table=0 count=1/1 thr=1 bad=0 map=0
+ CCL 65x49 conn=8 min=1 async=1 table=0 count=1/1 thr=1 bad=0 map=0
+ CCL 64x48 conn=8 min=64 async=0 table=0 count=1/1 thr=64 bad=0 map=0
+ CCL 64x48 conn=8 min=64 async=1 table=0 count=1/1 thr=64 bad=0 map=0
+ CCL 640x400 conn=8 min=1 async=0 table=0 count=160/160 thr=1 bad=0 map=0
+ CCL 640x400 conn=8 min=1 async=1 table=0 count=160/160 thr=1 bad=0 map=0
+summary ccl jobs=16 sync_file=8 immediate=6 retry=2 bytes=1061316 differences=0 checks_failed=0
+driver=1.0.6 hw=88.26 product=8225 suite=ft-st
+rank=0/4 ST 64x48 p=1 q=18 l=50 d=5 candidates=4/4 hits=4 selected=4/4 hits=4 sorted=4 pair=0 inversions=0 close=0 last=6144/12304 (13,12,255) (6,12,255) (13,5,255)
+rank=0/50 ST 64x48 p=2 q=18 l=50 d=5 candidates=199/208 hits=199 selected=50/50 hits=50 sorted=50 pair=0 inversions=0 close=0 last=6144/13088 (11,23,255) (35,17,217) (32,44,211)
+rank=0/38 ST 64x48 p=2 q=96 l=50 d=5 candidates=74/75 hits=74 selected=38/38 hits=38 sorted=38 pair=0 inversions=0 close=0 last=6144/12592 (11,23,255) (35,17,217) (32,44,211)
+rank=0/0 ST 64x48 p=0 q=18 l=50 d=5 candidates=0/0 hits=0 selected=0/0 hits=0 sorted=0 pair=0 inversions=0 close=0 last=6144/6144
+rank=0/7 ST 64x48 p=3 q=18 l=50 d=5 candidates=10/10 hits=10 selected=7/7 hits=7 sorted=7 pair=0 inversions=0 close=0 last=6144/12336 (14,13,255) (21,20,191) (14,20,191)
+rank=0/192 ST 320x240 p=1 q=18 l=500 d=5 candidates=192/192 hits=192 selected=192/192 hits=192 sorted=192 pair=0 inversions=0 close=0 last=153600/307968 (293,212,255) (286,212,255) (253,212,255)
+rank=0/500 ST 640x400 p=1 q=18 l=500 d=5 candidates=640/640 hits=640 selected=500/500 hits=500 sorted=500 pair=0 inversions=0 close=0 last=512000/1026560 (613,372,255) (606,372,255) (573,372,255)
+rank=0/500 ST 640x400 p=1 q=18 l=500 d=7 candidates=640/640 hits=640 selected=500/500 hits=500 sorted=500 pair=0 inversions=0 close=0 last=512000/1026560 (613,372,255) (606,372,255) (573,372,255)
+rank=0/320 ST 640x400 p=1 q=18 l=500 d=8 candidates=640/640 hits=640 selected=320/320 hits=320 sorted=320 pair=0 inversions=0 close=0 last=512000/1026560 (613,372,255) (573,372,255) (533,372,255)
+rank=0/500 ST 640x400 p=2 q=18 l=500 d=5 candidates=17920/17898 hits=17569 selected=500/500 hits=491 sorted=500 pair=0 inversions=0 close=0 last=512000/1030272 (339,219,255) (15,145,246) (118,244,241)
+rank=0/200 ST 640x400 p=2 q=96 l=200 d=10 candidates=4620/4608 hits=4592 selected=200/200 hits=198 sorted=200 pair=0 inversions=0 close=0 last=512000/1030272 (339,219,255) (15,145,246) (118,244,241)
+rank=0/38 ST 640x400 p=2 q=192 l=50 d=15 candidates=41/41 hits=41 selected=38/38 hits=38 sorted=38 pair=0 inversions=0 close=0 last=512000/1024176 (339,219,255) (15,145,246) (118,244,241)
+summary st jobs=36 sync_file=0 immediate=0 retry=0 bytes=0 differences=0 checks_failed=0
+driver=1.0.6 hw=88.26 product=8225 suite=ft-gmm
+transition f=0 fg=255 bg=48 models=3072 inconsistent=0
+transition f=1 fg=0 bg=48 models=3072 inconsistent=0
+transition f=3 fg=255 bg=48 models=4608 inconsistent=0
+transition f=115 fg=0 bg=48 models=4608 inconsistent=0
+transition f=117 fg=0 bg=91 models=4608 inconsistent=0
+transition f=118 fg=0 bg=92 models=4608 inconsistent=0
+transition f=122 fg=0 bg=93 models=4608 inconsistent=0
+transition f=125 fg=0 bg=94 models=4608 inconsistent=0
+transition f=129 fg=0 bg=95 models=4608 inconsistent=0
+transition f=132 fg=0 bg=96 models=4608 inconsistent=0
+transition f=134 fg=0 bg=97 models=4608 inconsistent=0
+transition f=137 fg=0 bg=98 models=4608 inconsistent=0
+transition f=139 fg=0 bg=99 models=4608 inconsistent=0
+transition f=142 fg=0 bg=100 models=4608 inconsistent=0
+transition f=144 fg=0 bg=101 models=4608 inconsistent=0
+transition f=146 fg=0 bg=102 models=4608 inconsistent=0
+transition f=150 fg=0 bg=103 models=4608 inconsistent=0
+transition f=153 fg=0 bg=104 models=4608 inconsistent=0
+transition f=157 fg=0 bg=105 models=4608 inconsistent=0
+transition f=160 fg=0 bg=106 models=4608 inconsistent=0
+transition f=164 fg=0 bg=107 models=4608 inconsistent=0
+transition f=167 fg=0 bg=108 models=4608 inconsistent=0
+transition f=171 fg=0 bg=109 models=4608 inconsistent=0
+transition f=175 fg=0 bg=110 models=4608 inconsistent=0
+transition f=178 fg=0 bg=111 models=4608 inconsistent=0
+transition f=182 fg=0 bg=112 models=4608 inconsistent=0
+transition f=185 fg=0 bg=113 models=4608 inconsistent=0
+transition f=189 fg=0 bg=114 models=4608 inconsistent=0
+transition f=192 fg=0 bg=115 models=4608 inconsistent=0
+transition f=196 fg=0 bg=116 models=4608 inconsistent=0
+transition f=199 fg=0 bg=117 models=4608 inconsistent=0
+transition f=203 fg=0 bg=118 models=4608 inconsistent=0
+transition f=206 fg=0 bg=119 models=4608 inconsistent=0
+transition f=210 fg=0 bg=120 models=4608 inconsistent=0
+transition f=214 fg=0 bg=121 models=4608 inconsistent=0
+transition f=217 fg=0 bg=122 models=4608 inconsistent=0
+transition f=221 fg=0 bg=123 models=4608 inconsistent=0
+transition f=224 fg=0 bg=124 models=4608 inconsistent=0
+transition f=228 fg=0 bg=125 models=4608 inconsistent=0
+transition f=231 fg=0 bg=126 models=4608 inconsistent=0
+transition f=235 fg=0 bg=127 models=4608 inconsistent=0
+transition f=238 fg=0 bg=128 models=4608 inconsistent=0
+transition f=242 fg=0 bg=129 models=4608 inconsistent=0
+transition f=245 fg=0 bg=130 models=4608 inconsistent=0
+transition f=249 fg=0 bg=131 models=4608 inconsistent=0
+transition f=253 fg=0 bg=132 models=4608 inconsistent=0
+transition f=256 fg=0 bg=133 models=4608 inconsistent=0
+transition f=260 fg=0 bg=134 models=4608 inconsistent=0
+transition f=263 fg=0 bg=135 models=4608 inconsistent=0
+transition f=267 fg=0 bg=136 models=4608 inconsistent=0
+transition f=270 fg=0 bg=137 models=4608 inconsistent=0
+transition f=274 fg=0 bg=138 models=4608 inconsistent=0
+transition f=279 fg=0 bg=139 models=4608 inconsistent=0
+transition f=286 fg=0 bg=140 models=4608 inconsistent=0
+transition f=294 fg=0 bg=141 models=4608 inconsistent=0
+transition f=300 fg=0 bg=141 models=4608 inconsistent=0
+GMM 64x48 ch=1 f=0 in=48 bank=1 models=3072 last=12288 fg=3072 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 64x48 ch=1 f=1 in=48 bank=0 models=3072 last=12288 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 64x48 ch=1 f=2 in=48 bank=1 models=3072 last=12288 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 64x48 ch=1 f=3 in=192 bank=0 models=6144 last=24576 fg=3072 bg=48 tag=20 inconsistent=0 first=300387ef
+GMM 64x48 ch=1 f=4 in=192 bank=1 models=6144 last=24576 fg=3072 bg=48 tag=23 inconsistent=0 first=300387ec
+GMM 64x48 ch=1 f=5 in=112 bank=0 models=9216 last=36864 fg=3072 bg=48 tag=30 inconsistent=0 first=300387de
+GMM 64x48 ch=1 f=6 in=112 bank=1 models=9216 last=36864 fg=3072 bg=48 tag=33 inconsistent=0 first=300387dd
+GMM 64x48 ch=1 f=7 in=112 bank=0 models=9216 last=36864 fg=3072 bg=48 tag=33 inconsistent=0 first=300387db
+GMM 64x48 ch=1 f=8 in=112 bank=1 models=9216 last=36864 fg=3072 bg=48 tag=33 inconsistent=0 first=300387d9
+GMM 64x48 ch=1 f=9 in=112 bank=0 models=9216 last=36864 fg=3072 bg=48 tag=33 inconsistent=0 first=300387d7
+GMM 64x48 ch=1 f=10 in=48 bank=1 models=9216 last=36864 fg=0 bg=48 tag=31 inconsistent=0 first=300387d9
+GMM 64x48 ch=1 f=11 in=48 bank=1 models=3072 last=12288 fg=3072 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 64x48 ch=3 f=0 in=48 bank=1 models=3072 last=21504 fg=3072 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 64x48 ch=3 f=1 in=48 bank=0 models=3072 last=21504 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 64x48 ch=3 f=2 in=48 bank=1 models=3072 last=21504 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 64x48 ch=3 f=3 in=192 bank=0 models=6144 last=43008 fg=3072 bg=48 tag=20 inconsistent=0 first=300387ef
+GMM 64x48 ch=3 f=4 in=192 bank=1 models=6144 last=43008 fg=3072 bg=48 tag=23 inconsistent=0 first=300387ec
+GMM 64x48 ch=3 f=5 in=112 bank=0 models=9216 last=64512 fg=3072 bg=48 tag=30 inconsistent=0 first=300387de
+GMM 64x48 ch=3 f=6 in=112 bank=1 models=9216 last=64512 fg=3072 bg=48 tag=33 inconsistent=0 first=300387dd
+GMM 64x48 ch=3 f=7 in=112 bank=0 models=9216 last=64512 fg=3072 bg=48 tag=33 inconsistent=0 first=300387db
+GMM 64x48 ch=3 f=8 in=48 bank=1 models=9216 last=64512 fg=0 bg=48 tag=31 inconsistent=0 first=300387dd
+GMM 64x48 ch=3 f=9 in=48 bank=1 models=3072 last=21504 fg=3072 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 640x400 ch=1 f=0 in=48 bank=1 models=256000 last=1024000 fg=256000 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 640x400 ch=1 f=1 in=48 bank=0 models=256000 last=1024000 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 640x400 ch=1 f=2 in=48 bank=1 models=256000 last=1024000 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 640x400 ch=1 f=3 in=192 bank=0 models=512000 last=2048000 fg=256000 bg=48 tag=20 inconsistent=0 first=300387ef
+GMM 640x400 ch=1 f=4 in=192 bank=1 models=512000 last=2048000 fg=256000 bg=48 tag=23 inconsistent=0 first=300387ec
+GMM 640x400 ch=1 f=5 in=112 bank=0 models=768000 last=3072000 fg=256000 bg=48 tag=30 inconsistent=0 first=300387de
+GMM 640x400 ch=1 f=6 in=112 bank=1 models=768000 last=3072000 fg=256000 bg=48 tag=33 inconsistent=0 first=300387dd
+GMM 640x400 ch=1 f=7 in=112 bank=0 models=768000 last=3072000 fg=256000 bg=48 tag=33 inconsistent=0 first=300387db
+GMM 640x400 ch=1 f=8 in=48 bank=1 models=768000 last=3072000 fg=0 bg=48 tag=31 inconsistent=0 first=300387dd
+GMM 640x400 ch=1 f=9 in=48 bank=1 models=256000 last=1024000 fg=256000 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 640x400 ch=3 f=0 in=48 bank=1 models=256000 last=1792000 fg=256000 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 640x400 ch=3 f=1 in=48 bank=0 models=256000 last=1792000 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 640x400 ch=3 f=2 in=48 bank=1 models=256000 last=1792000 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 640x400 ch=3 f=3 in=192 bank=0 models=512000 last=3584000 fg=256000 bg=48 tag=20 inconsistent=0 first=300387ef
+GMM 640x400 ch=3 f=4 in=192 bank=1 models=512000 last=3584000 fg=256000 bg=48 tag=23 inconsistent=0 first=300387ec
+GMM 640x400 ch=3 f=5 in=112 bank=0 models=768000 last=5376000 fg=256000 bg=48 tag=30 inconsistent=0 first=300387de
+GMM 640x400 ch=3 f=6 in=112 bank=1 models=768000 last=5376000 fg=256000 bg=48 tag=33 inconsistent=0 first=300387dd
+GMM 640x400 ch=3 f=7 in=112 bank=0 models=768000 last=5376000 fg=256000 bg=48 tag=33 inconsistent=0 first=300387db
+GMM 640x400 ch=3 f=8 in=48 bank=1 models=768000 last=5376000 fg=0 bg=48 tag=31 inconsistent=0 first=300387dd
+GMM 640x400 ch=3 f=9 in=48 bank=1 models=256000 last=1792000 fg=256000 bg=48 tag=10 inconsistent=0 first=300387ff
+summary gmm jobs=343 sync_file=0 immediate=0 retry=0 bytes=15556608 differences=0 checks_failed=0
+driver=1.0.6 hw=88.26 product=8225 suite=ft-odd
+match last=3185 size=3200 pixels=3185
+GMM 65x49 ch=1 f=0 in=48 bank=1 models=3185 last=12752 fg=3185 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 65x49 ch=1 f=1 in=48 bank=0 models=3185 last=12752 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 65x49 ch=1 f=2 in=48 bank=1 models=3185 last=12752 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 65x49 ch=1 f=3 in=192 bank=0 models=6370 last=25488 fg=3185 bg=48 tag=20 inconsistent=0 first=300387ef
+GMM 65x49 ch=1 f=4 in=192 bank=1 models=6370 last=25488 fg=3185 bg=48 tag=23 inconsistent=0 first=300387ec
+GMM 65x49 ch=1 f=5 in=112 bank=0 models=9555 last=38224 fg=3185 bg=48 tag=30 inconsistent=0 first=300387de
+GMM 65x49 ch=1 f=6 in=112 bank=1 models=9555 last=38224 fg=3185 bg=48 tag=33 inconsistent=0 first=300387dd
+GMM 65x49 ch=1 f=7 in=112 bank=0 models=9555 last=38224 fg=3185 bg=48 tag=33 inconsistent=0 first=300387db
+GMM 65x49 ch=1 f=8 in=48 bank=1 models=9555 last=38224 fg=0 bg=48 tag=31 inconsistent=0 first=300387dd
+GMM 65x49 ch=1 f=9 in=48 bank=1 models=3185 last=12752 fg=3185 bg=48 tag=10 inconsistent=0 first=300387ff
+match last=3185 size=3200 pixels=3185
+GMM 65x49 ch=3 f=0 in=48 bank=1 models=3185 last=22304 fg=3185 bg=48 tag=10 inconsistent=0 first=300387ff
+GMM 65x49 ch=3 f=1 in=48 bank=0 models=3185 last=22304 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 65x49 ch=3 f=2 in=48 bank=1 models=3185 last=22304 fg=0 bg=48 tag=11 inconsistent=0 first=300387ff
+GMM 65x49 ch=3 f=3 in=192 bank=0 models=6370 last=44592 fg=3185 bg=48 tag=20 inconsistent=0 first=300387ef
+GMM 65x49 ch=3 f=4 in=192 bank=1 models=6370 last=44592 fg=3185 bg=48 tag=23 inconsistent=0 first=300387ec
+GMM 65x49 ch=3 f=5 in=112 bank=0 models=9555 last=66896 fg=3185 bg=48 tag=30 inconsistent=0 first=300387de
+GMM 65x49 ch=3 f=6 in=112 bank=1 models=9555 last=66896 fg=3185 bg=48 tag=33 inconsistent=0 first=300387dd
+GMM 65x49 ch=3 f=7 in=112 bank=0 models=9555 last=66896 fg=3185 bg=48 tag=33 inconsistent=0 first=300387db
+GMM 65x49 ch=3 f=8 in=48 bank=1 models=9555 last=66896 fg=0 bg=48 tag=31 inconsistent=0 first=300387dd
+GMM 65x49 ch=3 f=9 in=48 bank=1 models=3185 last=22304 fg=3185 bg=48 tag=10 inconsistent=0 first=300387ff
+summary odd jobs=20 sync_file=0 immediate=0 retry=0 bytes=191100 differences=0 checks_failed=0
+driver=1.0.6 hw=88.26 product=8225 suite=ft-pipe
+fence fd=7 type=anon_inode:sync_file
+pipeline LBP -> Hist 24 frames, Thresh -> CCL 12 frames
+summary pipe jobs=72 sync_file=36 immediate=0 retry=36 bytes=9240576 differences=0 checks_failed=0
+driver=1.0.6 hw=88.26 product=8225 suite=ft-bench
+bench LBP 640x400 median/p95_us 14642.8/14742.9 831.0/860.7 1659.6/1738.6 speedup=17.62/8.82
+bench SAD 640x400 median/p95_us 3339.6/3359.4 813.2/822.8 1612.6/1697.5 speedup=4.11/2.07
+bench NCC 640x400 median/p95_us 2096.5/2145.2 507.5/516.0 1263.5/1366.8 speedup=4.13/1.66
+bench CCL 640x400 median/p95_us 13358.3/13496.0 1435.6/1452.2 2195.4/2268.6 speedup=9.31/6.08
+bench STCandiCorner 640x400 median/p95_us 118069.3/118239.0 2800.3/2806.4 4732.3/4907.6 speedup=42.16/24.95
+bench STCorner 640x400 median/p95_us 1430.9/1509.7 1256.2/1278.4 3224.4/3264.9 speedup=1.14/0.44
+bench GMM 640x400 median/p95_us 191706.7/191842.0 9286.1/9314.7 10854.7/10968.1 speedup=20.64/17.66
+bench STCorner_Sorted 640x400 median/p95_us 119593.0/119777.9 3927.0/3941.6 4300.9/4402.7 speedup=30.45/27.81
+summary bench jobs=545 sync_file=0 immediate=0 retry=0 bytes=1036032 differences=0 checks_failed=0
+all suites complete
+1200000
+CmaTotal:          16384 kB
+CmaAllocated:        328 kB
+CmaReleased:       16056 kB
+CmaFree:           13304 kB
+[    0.263129] rve: rve_irq, irq = 42, match scheduler
+[    0.263363] rve: Driver loaded successfully rve[2] ver:[2021]58.1a
+[    0.263376] rve: probe successfully
+[    0.263654] rve: Module initialized. v1.0.6
+[    0.281516] Warning: unable to open an initial console.
+autostart=off processes=0 default=dev

@@ -1,0 +1,58 @@
+name: Offline CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        mode: [Release, Sanitizers]
+    name: Linux / ${{ matrix.cc }} / ${{ matrix.mode }}
+    env:
+      CC: ${{ matrix.cc }}
+      MODE: ${{ matrix.mode }}
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Configure and build
+        shell: bash
+        run: |
+          flags=()
+          if [[ "$MODE" == Sanitizers ]]; then
+            flags+=(-DCMAKE_BUILD_TYPE=Debug
+                    "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+                    -DCMAKE_EXE_LINKER_FLAGS=-no-pie)
+          else
+            flags+=(-DCMAKE_BUILD_TYPE=Release)
+          fi
+          cmake -S . -B build -DBUILD_TESTING=ON -DOPENRVE_BOARD_TESTS=ON -DCMAKE_INSTALL_LIBDIR=lib "${flags[@]}"
+          cmake --build build --parallel
+          build/board_check --help
+      - name: Run CPU, descriptor, CLI and mock driver tests
+        run: ctest --test-dir build --timeout 60 --output-on-failure
+      - name: Check installed tools and shared library
+        if: matrix.mode == 'Release'
+        run: |
+          cmake --install build --prefix "$PWD/stage"
+          stage/bin/openrve-info --offline
+          stage/bin/openrve-bench --cpu-only --iterations 3
+          export PKG_CONFIG_PATH="$PWD/stage/lib/pkgconfig"
+          "$CC" -std=c11 -Wall -Wextra -Werror -Wpedantic examples/pipeline.c \
+            $(pkg-config --cflags --libs openrve) -o build/installed-pipeline
+          LD_LIBRARY_PATH="$PWD/stage/lib" build/installed-pipeline --help
+          cmake -S tests/consumer -B build/consumer -DCMAKE_PREFIX_PATH="$PWD/stage" -DCHECK_PKG_CONFIG=ON
+          cmake --build build/consumer --parallel
+          ctest --test-dir build/consumer --output-on-failure
