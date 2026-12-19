@@ -4,6 +4,7 @@
 
 /* Reject typos before opening either device or allocating CMA. */
 static const char *const suites[]={
+    "next-transforms","next-bg","next-pyramid","next-batch","next-nested","next-bench",
     "smoke","export","fresh","fence","sync","both","edge","stress","bench",
     "lk","lk-track","lk-phase","lk-window","lk-cap","lk-frac",
     "cv-filter","cv-sobel","cv-mag","cv-canny","cv-erode","cv-dilate",
@@ -61,7 +62,8 @@ int board_command(int argc, char **argv)
     OK(openrve_get_info(ctx,&v));
     printf("driver=%u.%u.%u hw=%u.%u product=%u suite=%s\n",v.driver_major,
            v.driver_minor,v.driver_revision,v.hw_major,v.hw_minor,v.product,suite);
-    if (!strncmp(suite,"ft-",3)) rc=features(ctx,suite+3);
+    if (!strncmp(suite,"next-",5)) rc=next_suite(ctx,suite+5);
+    else if (!strncmp(suite,"ft-",3)) rc=features(ctx,suite+3);
     else if (!strncmp(suite,"cv-",3)) rc=vision(ctx,suite+3);
     else if (!strcmp(suite,"lk") || !strncmp(suite,"lk-",3)) rc=optical(ctx,suite);
     else rc=pixels(ctx,suite);

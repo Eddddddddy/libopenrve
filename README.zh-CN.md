@@ -1,8 +1,10 @@
 # libopenrve 中文指南
 
-[English](README.md) · [28 个函数](README.md#public-api) · [640×400 实测总表](README.md#rv1106g2-performance) · [SDK 差异](README.md#sdk-differences)
+[English](README.md) · [48 个函数](README.md#public-api) · [640×400 实测总表](README.md#rv1106g2-performance) · [SDK 差异](README.md#sdk-differences)
 
 MIT 协议的纯 C11 用户态库，面向 Rockchip RV1106 / RV1103 与 Luckfox Pico 生态。直接使用 Linux 5.10 的 /dev/rve 和 /dev/dma_heap/cma。用系统 C/POSIX 接口和 pthread 直接构造硬件任务。应用可以按目标系统选择 glibc、musl 或 uClibc-ng，分别编译，无需引入 uClibc 版闭源视觉库、Rockit、MMZ 或 OpenCV。
+
+**[0.2.0 版](CHANGELOG.md)** 新增 20 个函数，共提供 48 个公共函数，保持与 0.1.0 的 ABI 兼容。已在一块 RV1106G2 上覆盖已知的 22 个操作码，支持 16 位转换与阈值、归一化梯度、背景码本、硬件金字塔、外部 LK 视图及可复用的多算子链表。[硬件验收报告](docs/v0.2-hardware.md)记录了三条链的实测收益、双帧跟踪精度、量化和背景模型的校准结果，以及短任务 fence 修复。[双帧示例](docs/v0.2-offline.md)说明如何绑定外部视图。下列早期实测来自 0.1.0 阶段。
 
 **Phase 0–1**实现 1–4 层稀疏 LK 光流、九个基础像素算子、CMA 缓冲区、同步提交和异步 sync_file 等待。已在一块 RV1106G2 上完成只读 USB RAM 回归。RV1103 和其他 BSP 仍需单独验证。
 

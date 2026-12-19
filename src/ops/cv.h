@@ -12,4 +12,8 @@ typedef struct {
 } orve_cv_job;
 
 int orve_cv_pack(const openrve_cv *r, openrve_buf *list, orve_cv_job *out);
+int orve_cv_nodes(const openrve_cv *r, orve_cv_job *out);
+int orve_list_take(openrve_ctx *ctx, openrve_buf **out);
+int orve_transform_pack(const openrve_transform *r, orve_pixel_job *job);
+int orve_bg_pack(const openrve_bg *r, orve_pixel_job *job);
 #endif

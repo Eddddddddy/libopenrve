@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "lk.h"
+#include "pixels.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -8,12 +9,16 @@ struct openrve_lk {
     openrve_ctx *ctx;
     openrve_buf *buf;
     orve_layout l;
+    int external;
+    uint32_t requested[2][OPENRVE_LEVELS];
+    openrve_buf *images[2][OPENRVE_LEVELS];
     unsigned ready, pending;
-    int fence;
+    orve_ticket fence;
     openrve_track scratch[];
 };
 
-int openrve_lk_create(openrve_ctx *ctx, const openrve_lk_config *cfg, openrve_lk **out)
+static int create(openrve_ctx *ctx, const openrve_lk_config *cfg, openrve_lk **out,
+                  int external)
 {
     if (!out) return -EINVAL;
     *out = NULL;
@@ -23,8 +28,18 @@ int openrve_lk_create(openrve_ctx *ctx, const openrve_lk_config *cfg, openrve_lk
     if (rc) return rc;
     openrve_lk *lk = calloc(1, sizeof(*lk) + layout.capacity * sizeof(openrve_track));
     if (!lk) return -ENOMEM;
+    if (external) {
+        uint32_t prefix = layout.table[0];
+        for (unsigned i = 0; i < TABLES; ++i) {
+            layout.table[i] -= prefix;
+            layout.guard[i] -= prefix;
+        }
+        layout.bytes -= prefix;
+        memcpy(lk->requested, cfg->stride, sizeof lk->requested);
+        lk->external = 1;
+    }
     lk->l = layout;
-    lk->fence = -1;
+    lk->fence.fd = -1;
     rc = pthread_mutex_init(&lk->lock, NULL);
     if (rc) {
         free(lk);
@@ -42,13 +57,65 @@ int openrve_lk_create(openrve_ctx *ctx, const openrve_lk_config *cfg, openrve_lk
     return 0;
 }
 
+int openrve_lk_create(openrve_ctx *ctx, const openrve_lk_config *cfg, openrve_lk **out)
+{
+    return create(ctx, cfg, out, 0);
+}
+
+int openrve_lk_create_external(openrve_ctx *ctx, const openrve_lk_config *cfg,
+                               openrve_lk **out)
+{
+    return create(ctx, cfg, out, 1);
+}
+
+static int bind_slot(openrve_lk *lk, unsigned slot, const openrve_view *p, size_t n)
+{
+    if (!lk->external) return -ENOTSUP;
+    if (lk->fence.fd >= 0) return -EBUSY;
+    orve_layout *l = &lk->l;
+    if (!p || slot > 1 || n != l->last+1) return -EINVAL;
+    orve_pixel_job check = {0};
+    orve_region regions[OPENRVE_LEVELS];
+    for (unsigned i=0; i<n; ++i) {
+        unsigned w = (l->width+(1u<<i)-1)>>i, h = (l->height+(1u<<i)-1)>>i;
+        int rc = orve_resolve(&check,p[i],w,h,0,&regions[i]);
+        if (rc) return rc;
+        if (lk->requested[slot][i] && lk->requested[slot][i]!=regions[i].pitch)
+            return -EINVAL;
+    }
+    int rc = orve_check_buffers(lk->ctx,check.buffers,check.count);
+    if (rc) return rc;
+    /* Take the complete new set before dropping any old references. */
+    for (unsigned i=0; i<n; ++i) atomic_fetch_add(&p[i].buf->refs,1);
+    for (unsigned i=0; i<n; ++i) {
+        openrve_buf_free(lk->images[slot][i]);
+        lk->images[slot][i] = p[i].buf;
+        l->pitch[slot][i] = regions[i].pitch;
+        l->external_bus[slot][i] = regions[i].bus;
+    }
+    lk->ready |= 1u<<slot;
+    return 0;
+}
+
+int openrve_lk_bind(openrve_lk *lk, unsigned slot, const openrve_view *p, size_t n)
+{
+    if (!lk) return -EINVAL;
+    pthread_mutex_lock(&lk->lock);
+    int rc = bind_slot(lk,slot,p,n);
+    pthread_mutex_unlock(&lk->lock);
+    return rc;
+}
+
 int openrve_lk_destroy(openrve_lk *lk)
 {
     if (!lk) return 0;
     pthread_mutex_lock(&lk->lock);
-    int pending = lk->fence >= 0;
+    int pending = lk->fence.fd >= 0;
     pthread_mutex_unlock(&lk->lock);
     if (pending) return -EBUSY;
+    for (unsigned s=0; s<2; ++s)
+        for (unsigned i=0; i<=lk->l.last; ++i)
+            openrve_buf_free(lk->images[s][i]);
     openrve_buf_free(lk->buf);
     openrve_close(lk->ctx);
     pthread_mutex_destroy(&lk->lock);
@@ -59,7 +126,8 @@ int openrve_lk_destroy(openrve_lk *lk)
 static int upload(openrve_lk *lk, unsigned s, const openrve_plane *p, size_t count)
 {
     const orve_layout *l = &lk->l;
-    if (lk->fence >= 0) return -EBUSY;
+    if (lk->fence.fd >= 0) return -EBUSY;
+    if (lk->external) return -ENOTSUP;
     if (s > 1 || !p || count != l->last + 1) return -EINVAL;
     for (unsigned i = 0; i < count; ++i) {
         unsigned width = l->width >> i, height = l->height >> i;
@@ -123,13 +191,22 @@ static int tables_end(openrve_lk *lk)
 
 static int dispatch(openrve_lk *lk, const openrve_lk_request *r, int async)
 {
-    if (lk->fence >= 0) return -EBUSY;
+    if (lk->fence.fd >= 0) return -EBUSY;
     const orve_layout *l = &lk->l;
     orve_packet packet;
     int rc = orve_pack(l, lk->buf->bus, lk->buf->size, r, &packet);
     if (rc) return rc;
     if (!r->points || (r->use_init_flow && !r->initial)) return -EINVAL;
     if (lk->ready != 3) return -ENODATA;
+    openrve_buf *buffers[1+2*OPENRVE_LEVELS] = {lk->buf};
+    unsigned used = 1;
+    if (lk->external) {
+        for (unsigned s=0; s<2; ++s)
+            for (unsigned i=0; i<=l->last; ++i)
+                buffers[used++] = lk->images[s][i];
+        rc = orve_check_buffers(lk->ctx,buffers,used);
+        if (rc) return rc;
+    }
     const openrve_point *init = r->use_init_flow ? r->initial : r->points;
     for (unsigned i = 0; i < r->count; ++i)
         if (!inside(l, r->points[i]) || !inside(l, init[i])) return -ERANGE;
@@ -146,7 +223,7 @@ static int dispatch(openrve_lk *lk, const openrve_lk_request *r, int async)
         memset(lk->buf->map + l->guard[i], 0xa5, ORVE_LINE);
     rc = tables_end(lk);
     if (rc) return rc;
-    rc = orve_submit(lk->ctx, &packet, &lk->buf, 1, async ? &lk->fence : NULL);
+    rc = orve_submit(lk->ctx, &packet, buffers, used, async ? &lk->fence : NULL);
     if (!rc && async) lk->pending = r->count;
     return rc;
 }
@@ -198,7 +275,7 @@ int openrve_lk_fence_fd(openrve_lk *lk)
 {
     if (!lk) return -EINVAL;
     pthread_mutex_lock(&lk->lock);
-    int fd = lk->fence;
+    int fd = lk->fence.fd;
     pthread_mutex_unlock(&lk->lock);
     return fd < 0 ? -ENOENT : fd;
 }
@@ -208,14 +285,12 @@ int openrve_lk_wait(openrve_lk *lk, int ms, openrve_track *dst, size_t capacity)
     if (!lk || ms < -1) return -EINVAL;
     pthread_mutex_lock(&lk->lock);
     int rc;
-    if (lk->fence < 0) rc = -ENOENT;
+    if (lk->fence.fd < 0) rc = -ENOENT;
     else if (dst && capacity < lk->pending) rc = -EINVAL;
     else {
         int completed = 0;
-        rc = orve_wait(lk->fence, ms, &completed);
+        rc = orve_wait(lk->ctx, &lk->fence, ms, &completed);
         if (completed) {
-            orve_fence_close(lk->fence);
-            lk->fence = -1;
             if (!rc) rc = collect(lk, lk->pending, dst);
             lk->pending = 0;
         }

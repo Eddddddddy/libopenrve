@@ -17,7 +17,7 @@
 #include <string.h>
 #include <sys/mman.h>
 
-enum { DEV=10, HEAP=11, BUF=12, FENCE=0, BUS=0x300000, STEP=0x10000 };
+enum { DEV=10, HEAP=11, BUF=12, FENCE=0, BUS=0x300000, STEP=0x400000 };
 static struct { uint8_t *data; size_t size; int live, initialized; } mem[8];
 static int version=1, cores=1, fail_cmd, fail_end, fail_sync, fail_cancel, bad_id;
 static int bad_status, bad_guard, no_fence, wait_error, skip_dma;
@@ -27,6 +27,8 @@ static _Atomic int configuring;
 static uint64_t phys;
 static orve_layout layout;
 static uint32_t saved[58], pending[8][58];
+static uint32_t kept[8], signaled[8];
+static int releases, fail_release, legacy_fd;
 static int active[8], allocations, exported, dup_error;
 static unsigned long interrupt_op;
 static int interrupts, hold_end, in_end;
@@ -67,7 +69,7 @@ int __wrap_close(int fd)
     if (fd==DEV) --devices;
     else if (fd==HEAP) --heaps;
     else if (fd==42) { CHECK(exported); exported=0; }
-    else if (fd>=0 && fd<8) { CHECK(active[fd]); active[fd]=0; --fences; }
+    else if (fd>=0 && fd<8) { CHECK(active[fd] && !kept[fd]); active[fd]=0; --fences; }
     else {
         CHECK(fd>=BUF && fd<BUF+8 && mem[fd-BUF].live && !mem[fd-BUF].data);
         mem[fd-BUF].live=0;
@@ -179,9 +181,11 @@ static void bench_model(uint32_t *w)
 
 /* Emulate DMA writes separately from the registers copied back by END. */
 static uint32_t readback;
+static int interpret_lists;
 static void finish(uint32_t *w)
 {
     if (skip_dma) return;
+    if (interpret_lists) { test_list_model(w,device_bytes); return; }
 #ifdef ORVE_TEST_BENCH
     if (bench_active) { bench_model(w); return; }
 #endif
@@ -289,6 +293,7 @@ int __wrap_poll(struct pollfd *p, nfds_t n, int ms)
     if (wait_error) { errno=EINTR; return -1; }
     if (!ms) return 0;
     finish(pending[p->fd]);
+    signaled[p->fd]=kept[p->fd];
     p->revents=POLLIN;
     return 1;
 }
@@ -356,6 +361,13 @@ int __wrap_ioctl(int fd, unsigned long op, ...)
         return 0;
     }
     if (op==ORVE_CANCEL) {
+        for (unsigned i=0;i<8;++i) if (kept[i] && kept[i]==*(uint32_t *)data) {
+            CHECK(active[i] && signaled[i]==kept[i]);
+            kept[i]=signaled[i]=0;
+            ++releases;
+            if (fail_release) { errno=EFAULT; return -1; }
+            return 0;
+        }
         CHECK(*(uint32_t *)data==(unsigned)starts);
         ++cancels;
         atomic_store(&configuring,0);
@@ -371,7 +383,7 @@ int __wrap_ioctl(int fd, unsigned long op, ...)
         memcpy(saved,w,sizeof saved);
         return 0;
     }
-    CHECK(op==ORVE_END && j->count==0 && !j->keep && !memcmp(w,saved,sizeof saved));
+    CHECK(op==ORVE_END && j->count==0 && j->keep==(unsigned)(j->mode==2 && !legacy_fd) && !memcmp(w,saved,sizeof saved));
     if (fail_end) { errno=EFAULT; return -1; }
     if (j->mode==4) {
         pthread_mutex_lock(&gate);
@@ -393,6 +405,8 @@ int __wrap_ioctl(int fd, unsigned long op, ...)
             while (i<8 && active[i]) ++i;
             CHECK(i<8);
             active[i]=1;
+            kept[i]=j->keep ? j->id : 0;
+            signaled[i]=0;
             ++fences;
             j->output=i;
             memcpy(pending[i],w,sizeof saved);
@@ -690,7 +704,7 @@ static void list_pressure(void)
     openrve_ctx *ctx;
     openrve_buf *buf;
     CHECK(!openrve_open(&ctx));
-    CHECK(!openrve_buf_alloc(ctx,STEP,&buf));
+    CHECK(!openrve_buf_alloc(ctx,65536,&buf));
     openrve_fence *jobs[ORVE_LIST_SLOTS+1];
     int before=allocations;
     for (unsigned i=0;i<=ORVE_LIST_SLOTS;++i) {
@@ -1095,8 +1109,295 @@ static void command_lines(void)
     CHECK(!devices && !heaps && !fences && !mem[0].live);
 }
 
-int main(void)
+static void batch_lifetime(void)
 {
+    openrve_ctx *ctx,*other;
+    openrve_buf *plane[7],*foreign;
+    openrve_fence *f,*second;
+    openrve_batch *b;
+    CHECK(!openrve_open(&ctx) && !openrve_open(&other));
+    CHECK(!openrve_batch_create(ctx,&b));
+    CHECK(openrve_batch_run(b)==-EINVAL && openrve_batch_submit(b,&f)==-EINVAL && !f);
+    CHECK(!openrve_buf_alloc(other,4096,&foreign));
+    CHECK(!openrve_buf_alloc(ctx,4096,plane));
+    openrve_pixels step={.op=OPENRVE_DMA,.width=32,.height=16,.src={plane[0],0,0},
+        .dst={foreign,0,0}};
+    CHECK(openrve_batch_add_pixels(b,&step)==-EINVAL);
+    openrve_feature ft={0};
+    for (unsigned i=OPENRVE_NCC;i<=OPENRVE_ST_SORTED;++i) {
+        if (i==OPENRVE_CCL) continue;
+        ft.op=(openrve_feature_op)i;
+        CHECK(openrve_batch_add_feature(b,&ft)==-ENOTSUP);
+    }
+    openrve_buf_free(foreign);
+    openrve_close(other);
+    step.dst=step.src;
+    CHECK(openrve_batch_add_pixels(b,&step)==-EINVAL);
+    for (unsigned i=1;i<7;++i) CHECK(!openrve_buf_alloc(ctx,4096,&plane[i]));
+    for (unsigned i=0;i<12;++i) {
+        step.src.buf=plane[i%7];
+        step.dst.buf=plane[(i+1)%7];
+        CHECK(!openrve_batch_add_pixels(b,&step));
+    }
+    openrve_pixels hist=step;
+    hist.op=OPENRVE_HIST;
+    CHECK(openrve_batch_add_pixels(b,&hist)==-E2BIG);
+    CHECK(!openrve_batch_add_pixels(b,&step));
+    CHECK(openrve_batch_add_pixels(b,&step)==-E2BIG);
+    memset(&step,0,sizeof step);
+    int before=starts;
+    fail_sync=1;
+    CHECK(openrve_batch_run(b)==-EIO && starts==before);
+    memset(plane[0]->map,0xab,512);
+    CHECK(!openrve_batch_run(b) && saved[9]==13 && starts==before+1);
+    CHECK(!memcmp(plane[0]->map,plane[5]->map,512));
+    int alloc=allocations;
+    memset(plane[0]->map,0x71,512);
+    CHECK(!openrve_batch_submit(b,&f) && allocations==alloc);
+    CHECK(openrve_batch_run(b)==-EBUSY && openrve_batch_submit(b,&second)==-EBUSY && !second);
+    CHECK(openrve_batch_add_pixels(b,&hist)==-EBUSY);
+    CHECK(openrve_fence_wait(f,0)==-ETIMEDOUT && openrve_fence_destroy(f)==-EBUSY);
+    wait_error=1;
+    CHECK(openrve_fence_wait(f,50)==-EINTR && openrve_batch_run(b)==-EBUSY);
+    wait_error=0;
+    CHECK(!openrve_fence_wait(f,50) && !openrve_fence_destroy(f));
+    CHECK(plane[5]->map[0]==0x71 && starts==before+2);
+    for (unsigned i=0;i<7;++i) openrve_buf_free(plane[i]);
+    CHECK(!openrve_batch_submit(b,&f));
+    openrve_batch_destroy(b);
+    openrve_close(ctx);
+    for (unsigned i=0;i<8;++i) CHECK(mem[i].live);
+    CHECK(!openrve_fence_wait(f,1) && !openrve_fence_destroy(f));
+    for (unsigned i=0;i<8;++i) CHECK(!mem[i].live);
+
+    for (unsigned fault=0;fault<2;++fault) {
+        CHECK(!openrve_open(&ctx) && !openrve_batch_create(ctx,&b));
+        CHECK(!openrve_buf_alloc(ctx,4096,plane) && !openrve_buf_alloc(ctx,4096,plane+1));
+        step=(openrve_pixels){.op=OPENRVE_DMA,.width=32,.height=16,
+            .src={plane[0],0,32},.dst={plane[1],0,32}};
+        CHECK(!openrve_batch_add_pixels(b,&step));
+        if (fault) {
+            interrupt_op=ORVE_END;
+            CHECK(openrve_batch_run(b)==-EINTR);
+        } else {
+            no_fence=1;
+            CHECK(openrve_batch_submit(b,&f)==-EIO && !f);
+            no_fence=0;
+        }
+        before=starts;
+        CHECK(openrve_batch_run(b)==-EIO && starts==before);
+        openrve_batch_destroy(b);
+        for (unsigned i=0;i<2;++i) {
+            CHECK(atomic_load(&plane[i]->retired));
+            openrve_buf_free(plane[i]);
+        }
+        CHECK(mem[0].live && mem[1].live && mem[2].live);
+        for (unsigned i=0;i<ORVE_LIST_SLOTS;++i) CHECK(!atomic_load(&ctx->lists[i]));
+        openrve_close(ctx);
+        for (unsigned i=0;i<8;++i) CHECK(!mem[i].live);
+    }
+}
+
+static void batch_nested(void)
+{
+    openrve_ctx *ctx;
+    openrve_batch *b;
+    openrve_buf *p;
+    CHECK(!openrve_open(&ctx) && !openrve_batch_create(ctx,&b));
+    CHECK(!openrve_buf_alloc(ctx,32768,&p));
+    openrve_cv r={.width=32,.height=16,.src={{p,0,0}},.dst={{p,512,0},{p,1536,0}},
+        .kernel={3,{[4]=1}},.scratch={p,8192,0},.op=OPENRVE_MAG_AND_ANG};
+    CHECK(!openrve_batch_add_cv(b,&r));
+    r.op=OPENRVE_CANNY;
+    r.params.canny.high=120;
+    CHECK(!openrve_batch_add_cv(b,&r));
+    r.op=OPENRVE_INTEG;
+    r.params.integral=OPENRVE_SQSUM;
+    CHECK(!openrve_batch_add_cv(b,&r));
+    openrve_feature ft={.op=OPENRVE_LBP,.width=32,.height=16,.src={p,0,0},.dst={p,512,0}};
+    CHECK(!openrve_batch_add_feature(b,&ft));
+    ft.op=OPENRVE_SAD; ft.aux=(openrve_view){p,1024,0};
+    ft.params.sad.block=4;
+    CHECK(!openrve_batch_add_feature(b,&ft));
+    openrve_bg bg={.width=32,.height=16,.src={p,0,0},.model={p,8192,0},
+        .frames=20,.diff_min=5,.diff_max=12,.reset=1};
+    CHECK(!openrve_batch_add_bg(b,&bg));
+    openrve_pyramid py={.width=32,.height=16,.max_level=1,.src={p,0,0},
+        .level={{p,512,0},{p,1024,0}},.scratch={p,1536,0}};
+    py.level[1].offset=512;
+    CHECK(openrve_batch_add_pyramid(b,&py)==-EINVAL);
+    py.level[1].offset=1024;
+    py.scratch.offset=1024;
+    CHECK(openrve_batch_add_pyramid(b,&py)==-EINVAL);
+    py.scratch.offset=32768-496;
+    CHECK(openrve_batch_add_pyramid(b,&py)==-ERANGE);
+    py.scratch.offset=1536;
+    CHECK(!openrve_batch_add_pyramid(b,&py));
+    CHECK(openrve_batch_add_pyramid(b,&py)==-E2BIG);
+    /* Inspect headers before completion, including relocated inner tails. */
+    openrve_fence *f;
+    CHECK(!openrve_batch_submit(b,&f));
+    const unsigned ops[]={9,14,2,2,2,6,6,7,19,1,10,8,10};
+    CHECK(saved[9]==13);
+    for (unsigned i=0;i<13;++i) {
+        uint32_t base=saved[8]+304*i;
+        uint32_t node[76];
+        memcpy(node,device_bytes(base,304),304);
+        CHECK(node[0]==base+304 && node[1]==(i<<16)+(i==12?6:4));
+        CHECK(node[2]==base+16 && node[3]==base+144 && node[4]==ops[i]);
+        if (i>=2 && i<=4) CHECK((node[20]>>24)==i-1);
+    }
+    skip_dma=1;
+    CHECK(!openrve_fence_wait(f,1) && !openrve_fence_destroy(f));
+    skip_dma=0;
+    openrve_batch_destroy(b);
+    openrve_buf_free(p);
+    openrve_close(ctx);
+}
+
+static void external_lifetime(void)
+{
+    openrve_ctx *ctx,*other;
+    openrve_buf *a,*b,*foreign;
+    openrve_lk *lk;
+    openrve_track track;
+    CHECK(!openrve_open(&ctx) && !openrve_open(&other));
+    openrve_lk_config c=cfg;
+    c.stride[0][0]=80;
+    CHECK(!openrve_lk_create_external(ctx,&c,&lk));
+    CHECK(mem[0].size==4096);
+    CHECK(openrve_lk_upload(lk,0,planes,2)==-ENOTSUP);
+    CHECK(openrve_lk_run(lk,&req,&track,1)==-ENODATA);
+    CHECK(!openrve_buf_alloc(ctx,4608,&a) && !openrve_buf_alloc(ctx,4608,&b));
+    CHECK(!openrve_buf_alloc(other,4608,&foreign));
+    openrve_view v[]={{a,0,80},{a,3840,32}};
+    CHECK(openrve_lk_bind(lk,2,v,2)==-EINVAL && openrve_lk_bind(lk,0,v,1)==-EINVAL);
+    CHECK(!openrve_lk_bind(lk,0,v,2) && atomic_load(&a->refs)==3);
+    v[1].buf=foreign;
+    CHECK(openrve_lk_bind(lk,0,v,2)==-EINVAL && atomic_load(&a->refs)==3);
+    openrve_pyramid py={.width=64,.height=48,.max_level=1,.src={a,0,80},
+        .level={{a,0,80},{foreign,0,32}},.scratch={b,0,0}};
+    CHECK(openrve_pyramid_run(ctx,&py)==-EINVAL);
+    v[1].buf=b; v[0].buf=b;
+    v[0].stride=64;
+    CHECK(openrve_lk_bind(lk,0,v,2)==-EINVAL);
+    v[1].offset++;
+    CHECK(openrve_lk_bind(lk,1,v,2)==-EINVAL);
+    v[1].offset=3856;
+    CHECK(openrve_lk_bind(lk,1,v,2)==-ERANGE);
+    v[1].offset=3840;
+    CHECK(!openrve_lk_bind(lk,1,v,2));
+    CHECK(!openrve_lk_submit(lk,&req));
+    CHECK(saved[28]==(80u|(64u<<16)) && saved[30]==a->bus && saved[40]==b->bus+3840);
+    CHECK(openrve_lk_bind(lk,1,v,2)==-EBUSY && openrve_lk_destroy(lk)==-EBUSY);
+    openrve_buf_free(a);
+    openrve_buf_free(b);
+    CHECK(openrve_lk_wait(lk,0,&track,1)==-ETIMEDOUT);
+    CHECK(!openrve_lk_wait(lk,5,&track,1));
+    openrve_lk_request reverse=req;
+    reverse.prev_slot=1;
+    CHECK(!openrve_lk_run(lk,&reverse,&track,1));
+    CHECK(saved[28]==(64u|(80u<<16)) && saved[39]==a->bus);
+    no_fence=1;
+    CHECK(openrve_lk_submit(lk,&req)==-EIO);
+    no_fence=0;
+    CHECK(atomic_load(&a->retired) && atomic_load(&b->retired));
+    CHECK(!openrve_lk_destroy(lk) && mem[0].live && mem[1].live && mem[2].live);
+    openrve_close(ctx);
+    openrve_buf_free(foreign);
+    openrve_close(other);
+}
+
+/* The bins are still live input to an earlier node. Clearing them on
+ * the host at append or submission would silently corrupt the saved copy. */
+static void histogram_order(openrve_ctx *ctx)
+{
+    openrve_buf *p;
+    openrve_batch *b;
+    CHECK(!openrve_buf_alloc(ctx,2048,&p));
+    CHECK(!openrve_batch_create(ctx,&b));
+    openrve_pixels r={.op=OPENRVE_DMA,.width=32,.height=32,.src={p,0,0},.dst={p,1024,0}};
+    memset(p->map,45,1024);
+    CHECK(!openrve_batch_add_pixels(b,&r));
+    r.op=OPENRVE_HIST;
+    r.src.offset=1024;
+    r.dst.offset=0;
+    CHECK(!openrve_batch_add_pixels(b,&r));
+    for (unsigned i=0;i<2;++i) {
+        unsigned x=45+7*i;
+        if (i) memset(p->map,(int)x,1024);
+        CHECK(!openrve_batch_run(b) && saved[9]==3);
+        uint32_t expected[256]={0};
+        expected[x]=1024;
+        CHECK(!memcmp(p->map,expected,1024));
+        for (unsigned j=0;j<1024;++j) CHECK(p->map[1024+j]==x);
+    }
+    openrve_batch_destroy(b);
+    openrve_buf_free(p);
+}
+
+static void short_jobs(openrve_ctx *ctx)
+{
+    openrve_buf *buf;
+    CHECK(!openrve_buf_alloc(ctx,1024,&buf));
+    openrve_pixels r={.op=OPENRVE_DMA,.width=32,.height=16,
+                      .src={buf,0,0},.dst={buf,512,0}};
+    openrve_fence *f;
+    int before=releases;
+    CHECK(!openrve_pixels_submit(ctx,&r,&f));
+    CHECK(openrve_fence_wait(f,0)==-ETIMEDOUT && releases==before);
+    wait_error=1;
+    CHECK(openrve_fence_wait(f,5)==-EINTR && releases==before);
+    wait_error=0;
+    CHECK(!openrve_fence_wait(f,5) && releases==before+1);
+    CHECK(openrve_fence_wait(f,5)==-ENOENT && !openrve_fence_destroy(f));
+    CHECK(!openrve_pixels_submit(ctx,&r,&f));
+    fail_release=1;
+    CHECK(openrve_fence_wait(f,5)==-EFAULT && releases==before+2);
+    fail_release=0;
+    CHECK(openrve_fence_fd(f)==-ENOENT && !openrve_fence_destroy(f));
+    legacy_fd=1;
+    ctx->info.driver_revision=5;
+    CHECK(!openrve_pixels_submit(ctx,&r,&f));
+    CHECK(!openrve_fence_wait(f,5) && releases==before+2);
+    CHECK(!openrve_fence_destroy(f));
+    legacy_fd=0;
+    ctx->info.driver_revision=6;
+    openrve_buf_free(buf);
+}
+
+static void linked_runtime(void)
+{
+    openrve_ctx *ctx;
+    CHECK(!openrve_open(&ctx));
+    interpret_lists=1;
+    batch_lifetime();
+    batch_nested();
+    external_lifetime();
+    histogram_order(ctx);
+    short_jobs(ctx);
+    int before=starts;
+    CHECK(!next_suite(ctx,"mini-batch") && starts-before==24);
+    before=starts;
+    CHECK(!next_suite(ctx,"mini-pyramid") && starts-before==16);
+    before=starts;
+    CHECK(!next_suite(ctx,"batch") && starts-before==24);
+    before=starts;
+    CHECK(!next_suite(ctx,"pyramid") && starts-before==19);
+    before=starts;
+    CHECK(!next_suite(ctx,"transforms") && starts-before==32+129+16);
+    before=starts;
+    CHECK(!next_suite(ctx,"bg") && starts-before==64+4*25);
+    before=starts;
+    CHECK(!next_suite(ctx,"nested") && starts-before==9);
+    openrve_close(ctx);
+    CHECK(!devices && !heaps && !fences);
+    for (int i=0;i<8;++i) CHECK(!mem[i].live);
+}
+
+int main(int argc,char **argv)
+{
+    if (argc==2 && !strcmp(argv[1],"--lists")) { linked_runtime(); return 0; }
     CHECK(ORVE_VERSION==0x80207201u && ORVE_DEVICES==0x80a47202u);
     CHECK(ORVE_START==0x80047205u && ORVE_CONFIG==0xc0a87207u);
     CHECK(ORVE_END==0xc0a87206u && ORVE_CANCEL==0xc0047208u);

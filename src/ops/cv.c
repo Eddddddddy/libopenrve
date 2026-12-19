@@ -4,13 +4,13 @@
 
 /* Slots own idle pages only. Taking a page transfers its sole reference.
  * Grow lazily so contexts that never use linked jobs consume no extra CMA. */
-static int list_take(openrve_ctx *ctx, size_t size, openrve_buf **out)
+int orve_list_take(openrve_ctx *ctx, openrve_buf **out)
 {
     for (unsigned i = 0; i < ORVE_LIST_SLOTS; ++i) {
         *out = atomic_exchange(&ctx->lists[i], NULL);
         if (*out) return 0;
     }
-    int rc = openrve_buf_alloc(ctx, size, out);
+    int rc = openrve_buf_alloc(ctx, 4096, out);
     if (!rc) (*out)->command_list = 1;
     return rc;
 }
@@ -39,7 +39,7 @@ static int execute(openrve_ctx *ctx, const openrve_cv *r, openrve_fence **out)
         size_t scratch;
         rc = openrve_cv_scratch_size(r, &scratch);
         if (rc) return rc;
-        rc = list_take(ctx, sizeof(job.nodes), &list);
+        rc = orve_list_take(ctx, &list);
         if (rc) return rc;
     }
     rc = orve_cv_pack(r, list, &job);

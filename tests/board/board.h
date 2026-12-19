@@ -21,5 +21,6 @@ void identify_fence(int fd);
 int pixels(openrve_ctx *ctx, const char *mode);
 int features(openrve_ctx *ctx, const char *mode);
 int vision(openrve_ctx *ctx, const char *mode);
+int next_suite(openrve_ctx *ctx,const char *name);
 int optical(openrve_ctx *ctx, const char *mode);
 #endif

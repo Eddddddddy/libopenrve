@@ -64,8 +64,8 @@ int orve_pack(const orve_layout *l, uint32_t bus, uint32_t length,
     for (unsigned i = 0; i <= l->last; ++i) {
         /* Pair by level even for short pyramids. Table sizes are never pitches. */
         w[stride_word[i]] = l->pitch[a][i] | (l->pitch[b][i] << 16);
-        w[30+i] = bus + l->offset[a][i];
-        w[39+i] = bus + l->offset[b][i];
+        w[30+i] = l->external_bus[a][i] ? l->external_bus[a][i] : bus + l->offset[a][i];
+        w[39+i] = l->external_bus[b][i] ? l->external_bus[b][i] : bus + l->offset[b][i];
     }
     w[34] = bus + l->table[NEXT];
     w[35] = bus + l->table[STATUS];

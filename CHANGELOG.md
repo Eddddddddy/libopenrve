@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased · 0.1.0 candidate
+## 0.2.0 - 2026-12-19
+
+- Added 20 C entry points while retaining the original 28 and the shared library ABI. Installed CMake packages accept existing 0.1 minimum-version requests.
+- Added 16-to-8-bit scaling, S16/U16 thresholds, normalized gradients and background codebook matching and updating. Handle padded 16-bit input rows and disjoint X/Y output planes explicitly.
+- Added hardware Gaussian pyramids and external LK slots. Applications can keep both frames in CMA through tracking.
+- Added reusable lists of up to 13 nodes, including flattened multi-stage operations, ordered histogram clears, command-page reuse and a single completion fence per asynchronous job.
+- Added scalar references, a descriptor interpreter and opt-in device checks. [Offline coverage](docs/v0.2-offline.md) and [RV1106G2 tests](docs/v0.2-hardware.md) now exercise all 22 known opcode values.
+- Calibrated signed scaling, rounding, threshold low-byte retention and dense background model reads. Background learning outside the tested sequences remains uncharacterized.
+- Fixed intermittent short-job fence failures on driver 1.0.6 by retaining the kernel job context until signaled completion. Verified two-frame resident LK and measured 8.1–9.7% lower median latency for three 640×400 pipelines.
+
+## 0.1.0
 
 First public source snapshot. The 0.x API and scratch layouts may change. Rebuild consumers and query workspace sizes when upgrading.
 

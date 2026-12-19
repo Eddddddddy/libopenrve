@@ -9,6 +9,7 @@
 
 enum { ORVE_WORDS = 58, ORVE_LINE = 64, ORVE_LIST_SLOTS = 4 };
 typedef struct { uint32_t word[ORVE_WORDS]; } orve_packet;
+typedef struct { int fd; uint32_t id; } orve_ticket;
 _Static_assert(sizeof(orve_packet) == 232, "RVE command size");
 _Static_assert(sizeof(openrve_point) == 8, "point format");
 
@@ -39,12 +40,11 @@ void orve_device_close(openrve_ctx *ctx);
 int orve_allocate(openrve_ctx *ctx, openrve_buf *b);
 void orve_release(openrve_buf *b);
 int orve_sync(openrve_buf *b, uint32_t offset, uint32_t length, int end);
-int orve_execute(openrve_ctx *ctx, orve_packet *packet, int *fence, int *uncertain);
-int orve_wait(int fd, int ms, int *completed);
-void orve_fence_close(int fd);
+int orve_execute(openrve_ctx *ctx, orve_packet *packet, orve_ticket *fence, int *uncertain);
+int orve_wait(openrve_ctx *ctx, orve_ticket *ticket, int ms, int *completed);
 int orve_check_buffers(const openrve_ctx *ctx, openrve_buf *const *buffers, unsigned count);
 void orve_retain(openrve_ctx *ctx);
 int orve_submit(openrve_ctx *ctx, orve_packet *packet,
-                openrve_buf *const *buffers, unsigned count, int *fence);
+                openrve_buf *const *buffers, unsigned count, orve_ticket *fence);
 
 #endif

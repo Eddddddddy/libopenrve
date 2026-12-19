@@ -73,7 +73,7 @@ int orve_sync(openrve_buf *b, uint32_t off, uint32_t n, int end)
     return retry_ioctl(b->fd, ORVE_PARTIAL, &region) < 0 ? -errno : 0;
 }
 
-int orve_execute(openrve_ctx *ctx, orve_packet *packet, int *fence, int *uncertain)
+int orve_execute(openrve_ctx *ctx, orve_packet *packet, orve_ticket *fence, int *uncertain)
 {
     int fd = ctx->device;
     orve_job j = {.words = ORVE_WORDS, .data = (uintptr_t)packet,
@@ -86,6 +86,9 @@ int orve_execute(openrve_ctx *ctx, orve_packet *packet, int *fence, int *uncerta
         return rc;
     }
     j.mode = fence ? 2 : 4;
+    /* On 1.0.6 a short job can finish before END copies out its fence
+     * number. Keep the context alive through that copy and the wait. */
+    j.keep = fence && ctx->info.driver_minor == 0 && ctx->info.driver_revision == 6;
     j.count = 0;
     if (ioctl(fd, ORVE_END, &j) < 0) {
         int rc = -errno;
@@ -106,23 +109,26 @@ int orve_execute(openrve_ctx *ctx, orve_packet *packet, int *fence, int *uncerta
             *uncertain = 1;
             return -EIO;
         }
-        *fence = j.output;
+        *fence = (orve_ticket){j.output, j.keep ? j.id : 0};
     }
     return 0;
 }
 
-int orve_wait(int fd, int ms, int *completed)
+int orve_wait(openrve_ctx *ctx, orve_ticket *ticket, int ms, int *completed)
 {
-    struct pollfd p = {.fd = fd, .events = POLLIN};
+    struct pollfd p = {.fd = ticket->fd, .events = POLLIN};
     int rc = poll(&p, 1, ms);
     if (rc < 0) return -errno;
     if (!rc) return -ETIMEDOUT;
     if (!(p.revents & POLLIN)) return -EIO;
     *completed = 1;
-    return (p.revents & (POLLERR | POLLHUP | POLLNVAL)) ? -EIO : 0;
-}
-
-void orve_fence_close(int fd)
-{
-    close(fd);
+    rc = (p.revents & (POLLERR | POLLHUP | POLLNVAL)) ? -EIO : 0;
+    /* POLLIN proves completion. CANCEL here only drops the kept kernel
+     * reference. Never issue it on timeout, EINTR or a missing fence.
+     * A failed release is left for session teardown, never retried by ID. */
+    if (ticket->id && ioctl(ctx->device, ORVE_CANCEL, &ticket->id) < 0 && !rc)
+        rc = -errno;
+    close(ticket->fd);
+    *ticket = (orve_ticket){.fd=-1};
+    return rc;
 }

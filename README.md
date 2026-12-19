@@ -6,7 +6,9 @@
 
 This project targets RV1106 and RV1103 systems, including Luckfox Pico boards. It lets applications choose their own libc without linking the vendor's uClibc vision binaries, Rockit, MMZ or OpenCV. Build separately for glibc, musl or uClibc-ng. The library uses the system C/POSIX interfaces and pthreads.
 
-**Hardware coverage** is one RV1106G2 running Linux 5.10.160, RVE driver 1.0.6 and ARMv7 glibc. The board suites exercised 27 operations and all 28 public functions. The [release check](docs/release-hardware.md) covers the nine-operation CLI, fresh CMA allocations, DMA-BUF export and command-page reuse. See [limits](#limits) before choosing a format, allocating scratch space or relying on a match.
+**[Version 0.2.0](CHANGELOG.md)** adds 20 functions and preserves the 0.1.0 ABI. We verified all 22 known hardware opcodes on one RV1106G2. Three resident pipelines reduced median latency by 8.1–9.7% against separate submissions. See [hardware results and limits](docs/v0.2-hardware.md) and [a two-frame tracking example](docs/v0.2-offline.md).
+
+**0.1.0 hardware coverage** is one RV1106G2 running Linux 5.10.160, RVE driver 1.0.6 and ARMv7 glibc. The board suites exercised 27 operations and all 28 public functions. The [release check](docs/release-hardware.md) covers the nine-operation CLI, fresh CMA allocations, DMA-BUF export and command-page reuse. See [limits](#limits) before choosing a format, allocating scratch space or relying on a match.
 
 ## Try it offline
 
@@ -127,7 +129,7 @@ The callback borrows the fd. The caller owns the close-on-exec duplicate, which 
 
 ## Public API
 
-The [public header](include/openrve/openrve.h) declares 28 functions. The [board suites](tests/board/) exercise all 28, including DMA-BUF export. Status calls return zero or a negative errno. The fd accessors return a nonnegative descriptor or a negative errno.
+The [public header](include/openrve/openrve.h) declares 48 functions. The original 28 keep their signatures. The 20 additions below have [opt-in board tests](tests/board/next.c). Status calls return zero or a negative errno. The fd accessors return a nonnegative descriptor or a negative errno.
 
 | Area | Functions | Use |
 |---|---|---|
@@ -140,6 +142,19 @@ The [public header](include/openrve/openrve.h) declares 28 functions. The [board
 | Completion | `openrve_fence_fd`, `openrve_fence_wait`, `openrve_fence_destroy` | Integrate pixel, CV and feature jobs into an event loop |
 | [Pyramidal LK](README.zh-CN.md#lk-调用示例) | `openrve_lk_create`, `openrve_lk_upload`, `openrve_lk_run`, `openrve_lk_destroy` | Reuse two pyramid slots and track up to 500 points |
 | LK completion | `openrve_lk_submit`, `openrve_lk_fence_fd`, `openrve_lk_wait` | Keep one outstanding job per LK workspace |
+
+### New in 0.2.0
+
+| Area | Functions | Use |
+|---|---|---|
+| Transform | `openrve_transform_run`, `openrve_transform_submit` | Scale 16-bit input to 8 bits, threshold S16/U16 or compute normalized signed gradients |
+| Background | `openrve_bg_model_size`, `openrve_bg_run`, `openrve_bg_submit` | Train a persistent codebook and update foreground and background images |
+| Pyramid | `openrve_pyramid_scratch_size`, `openrve_pyramid_run`, `openrve_pyramid_submit` | Create 1–4 resident U8 levels. Reuse the original image as level zero when reducing |
+| External LK | `openrve_lk_create_external`, `openrve_lk_bind` | Bind completed pyramid views to both slots and use the existing LK request and completion API |
+| Build a list | `openrve_batch_create`, `openrve_batch_add_pixels`, `openrve_batch_add_cv`, `openrve_batch_add_feature`, `openrve_batch_add_transform`, `openrve_batch_add_bg`, `openrve_batch_add_pyramid` | Append validated requests, including multi-stage CV jobs. Feature support covers LBP, SAD and CCL |
+| Execute a list | `openrve_batch_run`, `openrve_batch_submit`, `openrve_batch_destroy` | Repeat a list with at most 13 hardware nodes. Async execution returns one fence for the whole job |
+
+A batch keeps intermediate data in CMA and submits one job through the existing START, CONFIG and END ioctls. On driver 1.0.6, async jobs retain their kernel context until the fence signals. The library releases that context when the caller collects completion. The driver can signal multiple interrupts per job. Finish a pyramid job before running LK. See [examples, node counts and limits](docs/v0.2-offline.md).
 
 ## RV1106G2 performance
 
@@ -193,6 +208,8 @@ The [offline comparison](docs/offline.md) used a pinned Luckfox SDK in a separat
 
 | Area | Observation and library behavior |
 |---|---|
+| [16-bit conversion and gradients](docs/v0.2-hardware.md) | Use the physical byte pitch, signed input and calibrated output range for 16-to-8-bit scaling. Keep gradient planes disjoint. Preserving a 16-bit threshold band copies its low byte. |
+| [Background model](docs/v0.2-hardware.md) | Read back the same dense 14-byte records the device writes. Reset clears state. Follow reset with training frames. |
 | [LK](docs/offline.md) | At fewer than four levels the next-frame pitch could come from another slot. The 4,096-byte value in a three-level job was the point-table size. Each level now pairs the actual two image pitches. |
 | [Threshold and state](docs/pixels.md) | Three wrapper modes collapsed to mask 6. The API directly encodes all eight masks. A fresh zeroed descriptor also avoids carrying unused threshold fields into later operations. |
 | [Map and arithmetic](docs/hardware-rv1106g2.md) | U16 mode 2 produced U8 on the board. Both 16-bit lookup types use mode 1 and byte strides. Weighted Add wraps after truncation. Signed half-Sub rounds down. |

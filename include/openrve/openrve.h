@@ -287,6 +287,89 @@ OPENRVE_API int openrve_lk_wait(openrve_lk *lk, int timeout_ms,
                                 openrve_track *dst, size_t capacity);
 OPENRVE_API int openrve_lk_destroy(openrve_lk *lk); /* -EBUSY while pending */
 
+/* 16-bit reductions and normalized gradients. Strides are always bytes.
+ * CAST uses round(numerator * 2^24 / denominator) as the gain.
+ * Round the scaled sample to nearest (ties toward positive infinity)
+ * before absolute value or bias. THRESH16 uses the same interval order as openrve_threshold. */
+typedef enum { OPENRVE_CAST, OPENRVE_THRESH16, OPENRVE_NORM_GRAD } openrve_transform_op;
+typedef enum {
+    OPENRVE_S16_S8, OPENRVE_S16_ABS_U8, OPENRVE_S16_BIAS_U8, OPENRVE_U16_U8
+} openrve_cast_mode;
+typedef struct {
+    openrve_transform_op op;
+    uint32_t width, height;
+    openrve_view src, dst[2]; /* gradient X and Y use separate S8 views */
+    union {
+        struct {
+            openrve_cast_mode mode;
+            uint32_t numerator, denominator; /* 0..255, 1..65535 */
+            int32_t bias; /* -128..127, used in bias mode */
+        } cast;
+        struct {
+            openrve_depth input, output; /* S16 to S8/U8 or U16 to U8 */
+            int32_t low, high, value[3];
+            uint32_t preserve_middle; /* 1 keeps the low byte in the middle band */
+        } threshold;
+        struct { openrve_kernel kernel; openrve_axes axes; uint32_t shift; } gradient;
+    } params;
+} openrve_transform;
+
+OPENRVE_API int openrve_transform_run(openrve_ctx *ctx, const openrve_transform *r);
+OPENRVE_API int openrve_transform_submit(openrve_ctx *ctx, const openrve_transform *r,
+                                        openrve_fence **out);
+
+/* Background codebook. Match trains the persistent model in place.
+ * The first match with reset clears the model without learning a sample.
+ * The device packs 14 bytes per pixel consecutively. model.stride controls
+ * reserved capacity only. Update emits two U8 images. */
+typedef enum { OPENRVE_BG_MATCH, OPENRVE_BG_UPDATE } openrve_bg_op;
+typedef struct {
+    openrve_bg_op op;
+    uint32_t width, height;
+    openrve_view src, model, foreground, background;
+    uint32_t reset, frames, diff_min, diff_max; /* 0/1, 10..100, 5..15 */
+    uint32_t fast_rate, alpha; /* update only, 1..10 and 0..255 */
+} openrve_bg;
+OPENRVE_API int openrve_bg_model_size(const openrve_bg *r, size_t *bytes);
+OPENRVE_API int openrve_bg_run(openrve_ctx *ctx, const openrve_bg *r);
+OPENRVE_API int openrve_bg_submit(openrve_ctx *ctx, const openrve_bg *r, openrve_fence **out);
+
+/* U8 Gaussian pyramid, including level zero. Bind src as level[0] with
+ * the same pitch to skip the copy. scratch is a reusable linear view. */
+typedef struct {
+    uint32_t width, height, max_level;
+    openrve_view src, level[OPENRVE_LEVELS], scratch;
+} openrve_pyramid;
+OPENRVE_API int openrve_pyramid_scratch_size(const openrve_pyramid *r, size_t *bytes);
+OPENRVE_API int openrve_pyramid_run(openrve_ctx *ctx, const openrve_pyramid *r);
+OPENRVE_API int openrve_pyramid_submit(openrve_ctx *ctx, const openrve_pyramid *r,
+                                      openrve_fence **out);
+
+/* External LK allocates only tables and guards. Bind both slots before
+ * running. Retained views may be replaced between completed requests.
+ * Nonzero config pitches must agree with the corresponding bound views. */
+OPENRVE_API int openrve_lk_create_external(openrve_ctx *ctx, const openrve_lk_config *cfg,
+                                          openrve_lk **out);
+OPENRVE_API int openrve_lk_bind(openrve_lk *lk, unsigned slot,
+                               const openrve_view *levels, size_t count);
+
+/* A reusable sequence of linked commands. Add copies the request and retains
+ * its allocations. Inputs may consume previous outputs. Hist includes a
+ * preceding DMA clear. Serialize builder access. One execution at a time.
+ * Destroying the builder does not invalidate a previously returned fence. */
+enum { OPENRVE_BATCH_MAX_NODES = 13 };
+typedef struct openrve_batch openrve_batch;
+OPENRVE_API int openrve_batch_create(openrve_ctx *ctx, openrve_batch **out);
+OPENRVE_API int openrve_batch_add_pixels(openrve_batch *batch, const openrve_pixels *r);
+OPENRVE_API int openrve_batch_add_cv(openrve_batch *batch, const openrve_cv *r);
+OPENRVE_API int openrve_batch_add_feature(openrve_batch *batch, const openrve_feature *r);
+OPENRVE_API int openrve_batch_add_transform(openrve_batch *batch, const openrve_transform *r);
+OPENRVE_API int openrve_batch_add_bg(openrve_batch *batch, const openrve_bg *r);
+OPENRVE_API int openrve_batch_add_pyramid(openrve_batch *batch, const openrve_pyramid *r);
+OPENRVE_API int openrve_batch_run(openrve_batch *batch);
+OPENRVE_API int openrve_batch_submit(openrve_batch *batch, openrve_fence **out);
+OPENRVE_API void openrve_batch_destroy(openrve_batch *batch);
+
 #ifdef __cplusplus
 }
 #endif

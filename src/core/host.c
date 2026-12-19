@@ -13,12 +13,11 @@ int orve_sync(openrve_buf *b, uint32_t off, uint32_t size, int end)
 {
     (void)b; (void)off; (void)size; (void)end; return -ENOTSUP;
 }
-int orve_execute(openrve_ctx *ctx, orve_packet *packet, int *fence, int *uncertain)
+int orve_execute(openrve_ctx *ctx, orve_packet *packet, orve_ticket *fence, int *uncertain)
 {
     (void)ctx; (void)packet; (void)fence; (void)uncertain; return -ENOTSUP;
 }
-int orve_wait(int fd, int ms, int *completed)
+int orve_wait(openrve_ctx *ctx, orve_ticket *ticket, int ms, int *completed)
 {
-    (void)fd; (void)ms; (void)completed; return -ENOTSUP;
+    (void)ctx; (void)ticket; (void)ms; (void)completed; return -ENOTSUP;
 }
-void orve_fence_close(int fd) { (void)fd; }

@@ -7,4 +7,5 @@
 /* Resolve one continuous range of synthetic device memory. */
 typedef uint8_t *(*test_resolve)(uint32_t address, size_t length);
 void test_pixel_model(const uint32_t *words, test_resolve resolve);
+void test_list_model(const uint32_t *words, test_resolve resolve);
 #endif

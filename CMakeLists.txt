@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(openrve VERSION 0.1.0 LANGUAGES C)
+project(openrve VERSION 0.2.0 LANGUAGES C)
 include(GNUInstallDirs)
 include(CTest)
 set(CMAKE_C_STANDARD 11)
@@ -21,7 +21,8 @@ endif()
 add_library(objects OBJECT src/core/runtime.c src/core/buffer.c ${platform}
                            src/ops/packet.c src/ops/lk.c src/ops/pixel_packet.c src/ops/pixels.c
                            src/ops/cv_packet.c src/ops/cv.c
-                           src/ops/feature_packet.c src/ops/feature.c)
+                           src/ops/feature_packet.c src/ops/feature.c
+                           src/ops/transform.c src/ops/batch.c)
 set_target_properties(objects PROPERTIES POSITION_INDEPENDENT_CODE ON C_VISIBILITY_PRESET hidden)
 target_include_directories(objects PRIVATE include)
 target_link_libraries(objects PRIVATE Threads::Threads)
@@ -47,7 +48,7 @@ set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/openrve")
 configure_package_config_file(cmake/openrveConfig.cmake.in openrveConfig.cmake
                               INSTALL_DESTINATION "${package_dir}")
 write_basic_package_version_file(openrveConfigVersion.cmake
-                                 VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMinorVersion)
+                                 VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMajorVersion)
 install(EXPORT openrveTargets NAMESPACE openrve:: DESTINATION "${package_dir}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/openrveConfig.cmake"
               "${CMAKE_CURRENT_BINARY_DIR}/openrveConfigVersion.cmake"
@@ -72,7 +73,7 @@ option(OPENRVE_BOARD_TESTS "Build the opt-in RVE board harness (never run by CTe
 # Share the scalar references across offline tests, the CLI and the board
 # harness. Neither installed library links these models or libm.
 if(BUILD_TESTING OR OPENRVE_BUILD_TOOLS OR OPENRVE_BOARD_TESTS)
-  add_library(openrve_math STATIC tests/cv_reference.c tests/feature_reference.c)
+  add_library(openrve_math STATIC tests/cv_reference.c tests/feature_reference.c tests/extension_reference.c)
   strict_c(openrve_math)
   target_include_directories(openrve_math PUBLIC tests PRIVATE include)
   target_link_libraries(openrve_math PUBLIC m)
@@ -103,6 +104,8 @@ if(BUILD_TESTING)
     target_link_libraries(test_${name} PRIVATE openrve_static)
     add_test(NAME ${name} COMMAND test_${name})
   endfunction()
+  orve_test(extensions)
+  target_link_libraries(test_extensions PRIVATE openrve_math)
   orve_test(packet)
   orve_test(cv)
   orve_test(cv_math)
@@ -116,7 +119,10 @@ if(BUILD_TESTING)
   target_link_libraries(test_reference PRIVATE m)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     orve_test(runtime)
-    target_sources(test_runtime PRIVATE tests/pixel_model.c tests/board/main.c)
+    target_sources(test_runtime PRIVATE tests/pixel_model.c tests/list_model.c
+                   tests/board/main.c tests/board/next.c)
+    target_link_libraries(test_runtime PRIVATE openrve_math)
+    add_test(NAME linked_runtime COMMAND test_runtime --lists)
     target_compile_definitions(test_runtime PRIVATE ORVE_TEST_BOARD=1)
     foreach(fn open close ioctl poll mmap munmap fcntl)
       target_link_options(test_runtime PRIVATE "-Wl,--wrap=${fn}")
@@ -130,7 +136,6 @@ if(OPENRVE_BUILD_TOOLS)
   target_link_libraries(openrve-bench PRIVATE openrve_math)
   if(TARGET mock_bench)
     target_link_libraries(mock_bench PRIVATE openrve_math)
-    target_link_libraries(test_runtime PRIVATE openrve_math)
   endif()
   install(TARGETS openrve-info openrve-bench RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
   if(BUILD_TESTING)
@@ -161,7 +166,7 @@ endif()
 
 if(OPENRVE_BOARD_TESTS)
   add_executable(board_check tests/board/main.c tests/board/pixels.c tests/board/lk.c
-                 tests/board/cv.c tests/board/feature.c)
+                 tests/board/cv.c tests/board/feature.c tests/board/next.c)
   strict_c(board_check)
   target_link_libraries(board_check PRIVATE openrve_static openrve_math)
 endif()

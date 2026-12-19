@@ -7,6 +7,7 @@ enum { PREV, NEXT, STATUS, ERROR_Q7, TABLES };
 typedef struct {
     uint32_t width, height, last, capacity;
     uint32_t pitch[2][4], offset[2][4], slot[2];
+    uint32_t external_bus[2][4];
     uint32_t table[TABLES], guard[TABLES], bytes;
 } orve_layout;
 

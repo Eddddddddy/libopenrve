@@ -59,7 +59,7 @@ void openrve_close(openrve_ctx *ctx)
 }
 
 int orve_submit(openrve_ctx *ctx, orve_packet *packet,
-                openrve_buf *const *buffers, unsigned count, int *fence)
+                openrve_buf *const *buffers, unsigned count, orve_ticket *fence)
 {
     pthread_mutex_lock(&ctx->lock);
     int rc = orve_check_buffers(ctx, buffers, count);

@@ -184,10 +184,13 @@ static int linked(const openrve_cv *r, views *v, openrve_buf *list,
     int mag = r->op == OPENRVE_MAG_AND_ANG;
     int sq = r->op == OPENRVE_INTEG;
     unsigned n = mag || sq ? 2 : 3;
-    orve_region commands;
+    orve_region commands = {0};
     uint32_t step = sizeof(out->nodes[0]);
-    int rc = bind_view(v, (openrve_view){.buf=list}, step*n, 1, 1, &commands);
-    if (rc) return rc;
+    int rc;
+    if (list) {
+        rc = bind_view(v, (openrve_view){.buf=list}, step*n, 1, 1, &commands);
+        if (rc) return rc;
+    }
     uint32_t *top = out->job.packet.word;
     uint32_t shape = top[27];
     /* The first SQSUM after another integral mode can be shifted one
@@ -239,7 +242,7 @@ static int linked(const openrve_cv *r, views *v, openrve_buf *list,
     return 0;
 }
 
-int orve_cv_pack(const openrve_cv *r, openrve_buf *list, orve_cv_job *out)
+static int encode(const openrve_cv *r, openrve_buf *list, orve_cv_job *out)
 {
     if (!out) return -EINVAL;
     size_t size;
@@ -281,4 +284,17 @@ int orve_cv_pack(const openrve_cv *r, openrve_buf *list, orve_cv_job *out)
             return linked(r, &v, list, src, dst, scratch.bus, out);
     }
     return 0;
+}
+
+int orve_cv_pack(const openrve_cv *r, openrve_buf *list, orve_cv_job *out)
+{
+    int rc = encode(r, list, out);
+    if (!rc && !list && out->job.packet.word[11]) return -EINVAL;
+    return rc;
+}
+
+/* The batch builder relocates every node header at execution time. */
+int orve_cv_nodes(const openrve_cv *r, orve_cv_job *out)
+{
+    return encode(r, NULL, out);
 }

@@ -4,7 +4,7 @@
 
 ## 目录与接口概览
 
-完整的 28 个公共函数以[安装头文件](../include/openrve/openrve.h)为准。下列代码仅节选主要调用。
+完整的 48 个公共函数以[安装头文件](../include/openrve/openrve.h)为准。下列代码仅节选主要调用。
 
 ```text
 include/openrve/openrve.h   公共 C11 接口
@@ -34,7 +34,7 @@ int openrve_lk_wait(openrve_lk *lk, int timeout_ms, openrve_track *dst, size_t c
 
 状态接口返回 0 或负 errno，导出接口成功时返回由调用方关闭的独立 fd。缓冲区记录分配会话的标识，即使旧会话已关闭且地址被复用，跨会话提交仍返回 -EINVAL。导出不改变归属，也不转交库内引用。
 
-上下文用互斥锁串行化单次 START → CMD → END。引用计数独立使用 C11 原子操作，增加或释放已有引用无需等待另一个线程的同步 END。调用期间必须持有有效引用，最后一次释放和对象销毁由调用方保证独占。每个 LK 工作区可复用两组金字塔，允许一条未收割任务。异步提交时复制输入点，成功等待后再同步、检查、交付输出。等待超时保留任务和 DMA 内存。独立工作区共享上下文。后续队列在用户态组合单任务。外部导入预留 `openrve_buf_import(ctx, dma_fd, size, out)`，需先证明导出者、连续区间、缓存协议与所有权。
+上下文用互斥锁串行化单次 START → CMD → END。引用计数独立使用 C11 原子操作，增加或释放已有引用无需等待另一个线程的同步 END。调用期间必须持有有效引用，最后一次释放和对象销毁由调用方保证独占。每个 LK 工作区可复用两组金字塔，允许一条未收割任务。异步提交时复制输入点，成功等待后再同步、检查、交付输出。等待超时保留任务和 DMA 内存。独立工作区共享上下文。0.2.0 的 [batch](v0.2-offline.md) 将最多 13 个节点编码到同一私有命令页，一次 END 对应一个作业。若要读取中间寄存器，需要拆成独立任务。外部导入预留 `openrve_buf_import(ctx, dma_fd, size, out)`，需先证明导出者、连续区间、缓存协议与所有权。
 
 Phase 1 使用 [openrve_pixels 请求及视图](pixels.md)，以下入口与 LK 共用同一提交路径。
 
@@ -65,6 +65,10 @@ int openrve_regions_read(openrve_view table, openrve_region *regions, size_t cap
                          size_t *count, uint32_t *area_threshold);
 ```
 
+## 0.2.0 新增功能
+
+`transform.c` 增加 16BitTo8Bit、Thresh_S16、Thresh_U16、NormGrad 和背景码本的 Match、Update。`batch.c` 负责命令拼接、重定位、直方图清零和 Pyramid_Create。`lk.c` 可以直接绑定两组外部 CMA 图像，原上传入口继续使用内部图像。详见 [22 项编码覆盖与使用示例](v0.2-offline.md)。下表保留早期调查的分类。
+
 ## 算子全景
 
 以 Luckfox SDK 提交 `824b817f889c2cbff1d48fcdb18ab494a68f69d1` 的 ARM 静态库为样本，按全局定义符号分类。表内为符号后缀，共 55 个 IVE 入口和 7 个 CPU 入口。内部有 22 组专用寄存器翻译函数，另有通用翻译和分发。多个入口可共享硬件、走软件或仅占位。表中“扩展”只列调查范围，不能据此推定有独立硬件或已承诺实现。
@@ -90,7 +94,7 @@ int openrve_regions_read(openrve_view table, openrve_region *regions, size_t cap
 |5|START_CONFIG|分配属于该会话的上下文。检查返回值和写回的正 ID。|
 |7|CMD_CONFIG|拷入 168 字节请求，按指针再读 58 个 32 位字。运行中禁止重配。常量上限 10，实际强制 1。优先级最高 6。|
 |6|END_CONFIG|0 或 4 同步，2 异步。同步等待每条 HZ 个 tick，超时软复位。内部失败经常变成 EFAULT。异步要求 SYNC_FILE，输入 fd > 0 时驱动会关闭它，库不传入。输出 sync_file 用于等待。500 ms 异步清理由后续调度触发。|
-|8|CANCEL_CONFIG|释放未提交 ID。运行中取消可能复位硬件。正常任务由同步返回或异步完成路径自动释放。|
+|8|CANCEL_CONFIG|释放未提交 ID。运行中取消可能复位硬件。同步作业自动释放。1.0.6 上异步作业保留 ID，确认 fence 已完成后通过该接口归还引用，见[实测说明](v0.2-hardware.md)。|
 
 ### 信号与完成状态
 

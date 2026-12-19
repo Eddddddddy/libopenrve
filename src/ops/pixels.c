@@ -5,9 +5,10 @@
 
 struct openrve_fence {
     openrve_ctx *ctx;
-    openrve_buf *buffers[ORVE_MAX_VIEWS];
+    openrve_batch *owner;
     unsigned count;
-    int fd;
+    orve_ticket ticket;
+    openrve_buf *buffers[];
 };
 
 static int pixels(openrve_ctx *ctx, const openrve_pixels *r, openrve_fence **out)
@@ -36,18 +37,25 @@ static int pixels(openrve_ctx *ctx, const openrve_pixels *r, openrve_fence **out
  * A NULL output selects synchronous submission. */
 int orve_dispatch(openrve_ctx *ctx, orve_pixel_job *job, openrve_fence **out)
 {
-    openrve_fence *f = out ? malloc(sizeof(*f)) : NULL;
+    return orve_dispatch_many(ctx, &job->packet, job->buffers, job->count, NULL, out);
+}
+
+int orve_dispatch_many(openrve_ctx *ctx, orve_packet *packet, openrve_buf *const *buffers,
+                       unsigned count, openrve_batch *owner, openrve_fence **out)
+{
+    openrve_fence *f = out ? malloc(sizeof(*f) + count*sizeof(*buffers)) : NULL;
     if (out && !f) return -ENOMEM;
-    int rc = orve_submit(ctx, &job->packet, job->buffers, job->count, f ? &f->fd : NULL);
+    int rc = orve_submit(ctx, packet, buffers, count, f ? &f->ticket : NULL);
     if (rc || !f) {
         free(f);
         return rc;
     }
     orve_retain(ctx);
     f->ctx = ctx;
-    f->count = job->count;
+    f->owner = owner;
+    f->count = count;
     for (unsigned i = 0; i < f->count; ++i) {
-        f->buffers[i] = job->buffers[i];
+        f->buffers[i] = buffers[i];
         atomic_fetch_add(&f->buffers[i]->refs, 1);
     }
     *out = f;
@@ -70,23 +78,22 @@ int openrve_pixels_submit(openrve_ctx *ctx, const openrve_pixels *request,
 int openrve_fence_fd(const openrve_fence *f)
 {
     if (!f) return -EINVAL;
-    return f->fd >= 0 ? f->fd : -ENOENT;
+    return f->ticket.fd >= 0 ? f->ticket.fd : -ENOENT;
 }
 
 int openrve_fence_wait(openrve_fence *f, int ms)
 {
     if (!f || ms < -1) return -EINVAL;
-    if (f->fd < 0) return -ENOENT;
+    if (f->ticket.fd < 0) return -ENOENT;
     int done = 0;
-    int rc = orve_wait(f->fd, ms, &done);
+    int rc = orve_wait(f->ctx, &f->ticket, ms, &done);
     if (done) {
-        orve_fence_close(f->fd);
-        f->fd = -1;
         for (unsigned i = 0; i < f->count; ++i) {
             openrve_buf *b = f->buffers[i];
             if (b->command_list) orve_list_put(f->ctx, b);
             else openrve_buf_free(b);
         }
+        if (f->owner) orve_batch_done(f->owner);
         openrve_close(f->ctx);
     }
     return rc;
@@ -95,7 +102,7 @@ int openrve_fence_wait(openrve_fence *f, int ms)
 int openrve_fence_destroy(openrve_fence *f)
 {
     if (!f) return 0;
-    if (f->fd >= 0) return -EBUSY;
+    if (f->ticket.fd >= 0) return -EBUSY;
     free(f);
     return 0;
 }
