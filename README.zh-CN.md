@@ -4,7 +4,9 @@
 
 MIT 协议的纯 C11 用户态库，面向 Rockchip RV1106 / RV1103 与 Luckfox Pico 生态。直接使用 Linux 5.10 的 /dev/rve 和 /dev/dma_heap/cma。用系统 C/POSIX 接口和 pthread 直接构造硬件任务。应用可以按目标系统选择 glibc、musl 或 uClibc-ng，分别编译，无需引入 uClibc 版闭源视觉库、Rockit、MMZ 或 OpenCV。
 
-**[0.2.0 版](CHANGELOG.md)** 新增 20 个函数，共提供 48 个公共函数，保持与 0.1.0 的 ABI 兼容。已在一块 RV1106G2 上覆盖已知的 22 个操作码，支持 16 位转换与阈值、归一化梯度、背景码本、硬件金字塔、外部 LK 视图及可复用的多算子链表。[硬件验收报告](docs/v0.2-hardware.md)记录了三条链的实测收益、双帧跟踪精度、量化和背景模型的校准结果，以及短任务 fence 修复。[双帧示例](docs/v0.2-offline.md)说明如何绑定外部视图。下列早期实测来自 0.1.0 阶段。
+**[0.2.1 版](CHANGELOG.md)** 支持单独构建静态库或动态库，默认仍同时构建两者。修复了交叉编译安装到目标系统 `/usr` 时 pkg-config 可能重复拼接系统根目录的问题。48 个公共函数与共享库 ABI 保持不变。
+
+**0.2.0 版** 新增 20 个函数，共提供 48 个公共函数，保持与 0.1.0 的 ABI 兼容。已在一块 RV1106G2 上覆盖已知的 22 个操作码，支持 16 位转换与阈值、归一化梯度、背景码本、硬件金字塔、外部 LK 视图及可复用的多算子链表。[硬件验收报告](docs/v0.2-hardware.md)记录了三条链的实测收益、双帧跟踪精度、量化和背景模型的校准结果，以及短任务 fence 修复。[双帧示例](docs/v0.2-offline.md)说明如何绑定外部视图。下列早期实测来自 0.1.0 阶段。
 
 **Phase 0–1**实现 1–4 层稀疏 LK 光流、九个基础像素算子、CMA 缓冲区、同步提交和异步 sync_file 等待。已在一块 RV1106G2 上完成只读 USB RAM 回归。RV1103 和其他 BSP 仍需单独验证。
 
@@ -55,7 +57,9 @@ cmake -S . -B build-arm -DCMAKE_SYSTEM_NAME=Linux \
 cmake --build build-arm -j
 ```
 
-安装后通过 `CMAKE_PREFIX_PATH` 指向安装前缀，调用 `find_package(openrve CONFIG REQUIRED)`，再链接 `openrve::openrve` 或 `openrve::openrve_static`。见[外部项目测试](tests/consumer/CMakeLists.txt)。也可以通过 add_subdirectory 引入后链接 openrve 或 openrve_static。命令行应用使用 `-lopenrve -pthread`。静态库消费者需确保工具链支持 POSIX 线程。
+从 0.2.1 起，默认同时生成静态库与动态库。只要静态库时传 `-DOPENRVE_BUILD_SHARED=OFF`，只要动态库时传 `-DOPENRVE_BUILD_STATIC=OFF`。至少保留一种。切换时使用新的安装目录，避免误用旧产物。工具和示例优先链接静态库。
+
+安装后通过 `CMAKE_PREFIX_PATH` 指向安装前缀，调用 `find_package(openrve CONFIG REQUIRED)`。三种模式都可以链接 `openrve::openrve`，该目标优先使用动态库。构建静态库时还会提供 `openrve::openrve_static`。使用 `add_subdirectory` 时去掉 `openrve::` 前缀。直接链接静态库时加上 `-pthread`。见[外部项目测试](tests/consumer/CMakeLists.txt)。
 
 ## 工具与驻留示例
 

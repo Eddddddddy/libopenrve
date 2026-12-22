@@ -17,10 +17,15 @@ jobs:
       matrix:
         cc: [gcc, clang]
         mode: [Release, Sanitizers]
-    name: Linux / ${{ matrix.cc }} / ${{ matrix.mode }}
+        libraries: [both]
+        include:
+          - {cc: gcc, mode: Release, libraries: static}
+          - {cc: gcc, mode: Release, libraries: shared}
+    name: Linux / ${{ matrix.cc }} / ${{ matrix.mode }} / ${{ matrix.libraries }}
     env:
       CC: ${{ matrix.cc }}
       MODE: ${{ matrix.mode }}
+      LIBRARIES: ${{ matrix.libraries }}
       ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
     steps:
@@ -31,6 +36,11 @@ jobs:
         shell: bash
         run: |
           flags=()
+          if [[ "$LIBRARIES" == static ]]; then
+            flags+=(-DOPENRVE_BUILD_SHARED=OFF -DCMAKE_C_FLAGS=-D_FILE_OFFSET_BITS=64)
+          elif [[ "$LIBRARIES" == shared ]]; then
+            flags+=(-DOPENRVE_BUILD_STATIC=OFF)
+          fi
           if [[ "$MODE" == Sanitizers ]]; then
             flags+=(-DCMAKE_BUILD_TYPE=Debug
                     "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
@@ -43,16 +53,41 @@ jobs:
           build/board_check --help
       - name: Run CPU, descriptor, CLI and mock driver tests
         run: ctest --test-dir build --timeout 60 --output-on-failure
-      - name: Check installed tools and shared library
+      - name: Check installed tools and libraries
         if: matrix.mode == 'Release'
         run: |
           cmake --install build --prefix "$PWD/stage"
+          export LD_LIBRARY_PATH="$PWD/stage/lib"
+          expect_static=ON
+          expect_shared=ON
+          if [[ "$LIBRARIES" == static ]]; then
+            test ! -e stage/lib/libopenrve.so
+            expect_shared=OFF
+          elif [[ "$LIBRARIES" == shared ]]; then
+            test ! -e stage/lib/libopenrve.a
+            expect_static=OFF
+          fi
           stage/bin/openrve-info --offline
           stage/bin/openrve-bench --cpu-only --iterations 3
           export PKG_CONFIG_PATH="$PWD/stage/lib/pkgconfig"
           "$CC" -std=c11 -Wall -Wextra -Werror -Wpedantic examples/pipeline.c \
             $(pkg-config --cflags --libs openrve) -o build/installed-pipeline
-          LD_LIBRARY_PATH="$PWD/stage/lib" build/installed-pipeline --help
-          cmake -S tests/consumer -B build/consumer -DCMAKE_PREFIX_PATH="$PWD/stage" -DCHECK_PKG_CONFIG=ON
+          build/installed-pipeline --help
+          cmake -S tests/consumer -B build/consumer -DCMAKE_PREFIX_PATH="$PWD/stage" \
+            -DCHECK_PKG_CONFIG=ON -DEXPECT_STATIC="$expect_static" -DEXPECT_SHARED="$expect_shared"
           cmake --build build/consumer --parallel
           ctest --test-dir build/consumer --output-on-failure
+      - name: Check cross installation under a sysroot
+        if: matrix.mode == 'Release' && matrix.cc == 'gcc' && matrix.libraries == 'both'
+        run: |
+          cmake -S . -B cross -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DOPENRVE_BUILD_TOOLS=OFF \
+            -DOPENRVE_BUILD_EXAMPLES=OFF
+          cmake --build cross --parallel
+          DESTDIR="$PWD/sysroot" cmake --install cross
+          export PKG_CONFIG_SYSROOT_DIR="$PWD/sysroot"
+          export PKG_CONFIG_LIBDIR="$PWD/sysroot/usr/lib/pkgconfig"
+          export PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 PKG_CONFIG_ALLOW_SYSTEM_LIBS=1
+          grep -Fx 'prefix=/usr' "$PKG_CONFIG_LIBDIR/openrve.pc"
+          "$CC" tests/consumer/main.c $(pkg-config --cflags --libs openrve) -o cross/check
+          LD_LIBRARY_PATH="$PWD/sysroot/usr/lib" cross/check

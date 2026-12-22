@@ -2,4 +2,9 @@
 include(CMakeFindDependencyMacro)
 find_dependency(Threads)
 include("${CMAKE_CURRENT_LIST_DIR}/openrveTargets.cmake")
+# Keep the default import usable with an archive-only installation on CMake 3.16.
+if(NOT TARGET openrve::openrve AND TARGET openrve::openrve_static)
+  add_library(openrve::openrve INTERFACE IMPORTED)
+  set_property(TARGET openrve::openrve PROPERTY INTERFACE_LINK_LIBRARIES openrve::openrve_static)
+endif()
 check_required_components(openrve)

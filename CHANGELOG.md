@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 - 2026-12-22
+
+- Added static-only and shared-only builds for distributors. The default still builds both libraries with the same public API and shared library ABI.
+- Kept `openrve::openrve` available in all three modes. Static-only pkg-config clients receive the thread link flag.
+- Fixed duplicate sysroot paths when cross-compiling for a staged `/usr` prefix with Buildroot pkg-config.
+- Extended the mock driver to intercept large-file calls on 32-bit glibc and uClibc-ng toolchains.
+- Added installation checks for each mode and kept private descriptor and mock driver tests available without a static archive.
+
 ## 0.2.0 - 2026-12-19
 
 - Added 20 C entry points while retaining the original 28 and the shared library ABI. Installed CMake packages accept existing 0.1 minimum-version requests.

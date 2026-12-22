@@ -35,18 +35,35 @@ static int interrupts, hold_end, in_end;
 static pthread_cond_t cond=PTHREAD_COND_INITIALIZER;
 static pthread_mutex_t gate=PTHREAD_MUTEX_INITIALIZER;
 
-int __wrap_fcntl(int fd,int cmd,...)
+static int mock_fcntl(int fd, int cmd, va_list args)
 {
-    va_list args;
-    va_start(args,cmd);
     int minfd=va_arg(args,int);
-    va_end(args);
     CHECK(fd>=BUF && fd<BUF+8 && mem[fd-BUF].live);
     CHECK(cmd==F_DUPFD_CLOEXEC && minfd==0);
     if (dup_error) { errno=dup_error; dup_error=0; return -1; }
     CHECK(!exported);
     exported=1;
     return 42;
+}
+
+/* Buildroot toolchains can redirect the public calls to their large-file
+ * symbols. Wrap both spellings without changing the library's ABI flags. */
+int __wrap_fcntl(int fd, int cmd, ...)
+{
+    va_list args;
+    va_start(args,cmd);
+    int rc=mock_fcntl(fd,cmd,args);
+    va_end(args);
+    return rc;
+}
+
+int __wrap_fcntl64(int fd, int cmd, ...)
+{
+    va_list args;
+    va_start(args,cmd);
+    int rc=mock_fcntl(fd,cmd,args);
+    va_end(args);
+    return rc;
 }
 
 int __wrap_open(const char *name, int flags, ...)
@@ -62,6 +79,11 @@ int __wrap_open(const char *name, int flags, ...)
     if (unavailable==HEAP) { errno=EACCES; return -1; }
     ++heaps;
     return HEAP;
+}
+
+int __wrap_open64(const char *name, int flags, ...)
+{
+    return __wrap_open(name,flags);
 }
 
 int __wrap_close(int fd)
@@ -89,6 +111,12 @@ void *__wrap_mmap(void *addr, size_t n, int prot, int flags, int fd, off_t off)
     mem[i].data=calloc(1,n);
     CHECK(mem[i].data);
     return mem[i].data;
+}
+
+void *__wrap_mmap64(void *addr, size_t n, int prot, int flags, int fd, int64_t off)
+{
+    CHECK(!off);
+    return __wrap_mmap(addr,n,prot,flags,fd,0);
 }
 
 int __wrap_munmap(void *p, size_t n)

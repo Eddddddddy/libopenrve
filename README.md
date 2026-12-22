@@ -6,7 +6,9 @@
 
 This project targets RV1106 and RV1103 systems, including Luckfox Pico boards. It lets applications choose their own libc without linking the vendor's uClibc vision binaries, Rockit, MMZ or OpenCV. Build separately for glibc, musl or uClibc-ng. The library uses the system C/POSIX interfaces and pthreads.
 
-**[Version 0.2.0](CHANGELOG.md)** adds 20 functions and preserves the 0.1.0 ABI. We verified all 22 known hardware opcodes on one RV1106G2. Three resident pipelines reduced median latency by 8.1–9.7% against separate submissions. See [hardware results and limits](docs/v0.2-hardware.md) and [a two-frame tracking example](docs/v0.2-offline.md).
+**[Version 0.2.1](CHANGELOG.md)** adds [static-only and shared-only builds](#library-selection-in-021) and fixes pkg-config paths for staged cross builds. Both libraries still build by default. The 48 public C11 functions and shared library ABI are unchanged from 0.2.0.
+
+**0.2.0 hardware coverage.** We verified all 22 known hardware opcodes on one RV1106G2. Three resident pipelines reduced median latency by 8.1–9.7% against separate submissions. See [hardware results and limits](docs/v0.2-hardware.md) and [a two-frame tracking example](docs/v0.2-offline.md).
 
 **0.1.0 hardware coverage** is one RV1106G2 running Linux 5.10.160, RVE driver 1.0.6 and ARMv7 glibc. The board suites exercised 27 operations and all 28 public functions. The [release check](docs/release-hardware.md) covers the nine-operation CLI, fresh CMA allocations, DMA-BUF export and command-page reuse. See [limits](#limits) before choosing a format, allocating scratch space or relying on a match.
 
@@ -23,7 +25,7 @@ build/openrve-bench --cpu-only --op all --iterations 3
 cmake --install build --prefix "$PWD/build/stage"
 ```
 
-On macOS the device entry point returns `-ENOTSUP`. Linux tests use wrapped system calls for the driver and heap. CTest needs no kernel module, board, test images or SDK. The tools link libopenrve statically. Set `OPENRVE_BUILD_TOOLS=OFF`, `OPENRVE_BUILD_EXAMPLES=OFF` and `BUILD_TESTING=OFF` for just the libraries and development files.
+On macOS the device entry point returns `-ENOTSUP`. Linux tests use wrapped system calls for the driver and heap. CTest needs no kernel module, board, test images or SDK. The tools link libopenrve statically when the archive is enabled and dynamically in a shared-only build. Set `OPENRVE_BUILD_TOOLS=OFF`, `OPENRVE_BUILD_EXAMPLES=OFF` and `BUILD_TESTING=OFF` for just the libraries and development files.
 
 For ARMv7, point `TOOLCHAIN` at a CMake toolchain file matching the target root filesystem and floating-point ABI.
 
@@ -40,7 +42,15 @@ find_package(openrve CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE openrve::openrve)
 ```
 
-Use `openrve::openrve_static` for static linking. With `add_subdirectory` the target names are `openrve` and `openrve_static`. For pkg-config, add the installation's `lib/pkgconfig` directory to `PKG_CONFIG_PATH` and use `pkg-config --cflags --libs openrve`. Include `-pthread` when linking the archive directly.
+### Library selection in 0.2.1
+
+| Libraries | CMake options | Default target `openrve::openrve` |
+|---|---|---|
+| Shared and static | Both options default to `ON` | Shared |
+| Static only | `-DOPENRVE_BUILD_SHARED=OFF` | Static |
+| Shared only | `-DOPENRVE_BUILD_STATIC=OFF` | Shared |
+
+Keep at least one library enabled. Use a fresh install prefix when switching modes so an older library cannot be picked up. The archive also provides `openrve::openrve_static`. With `add_subdirectory`, omit the `openrve::` prefix. For pkg-config, add the installation's `lib/pkgconfig` directory to `PKG_CONFIG_PATH` and use `pkg-config --cflags --libs openrve`. Use `--static` for private dependencies when linking statically. Include `-pthread` when linking the archive directly.
 
 ## Target setup
 
